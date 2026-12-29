@@ -6,8 +6,6 @@
 
 ### Smart Healthcare Appointment, AI Triage, Telehealth & Pharmacy Platform
 
-**Group 6 · IT314 Software Engineering**
-
 [![Live App](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://smart-healthcare-appointment-wheat.vercel.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
