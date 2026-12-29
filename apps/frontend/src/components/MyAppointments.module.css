@@ -1,175 +1,192 @@
-.page {
-  max-width: var(--max-width-shell);
-  margin: 0 auto;
-  padding: var(--space-10) var(--space-6) var(--space-16);
-}
+/* ==========================================================================
+   VitaFlow My Appointments — Full-Width Edge-to-Edge Hairline Ledger
+   ========================================================================== */
 
-@media (max-width: 640px) {
-  .page {
-    padding: var(--space-6) var(--space-4) var(--space-12);
-  }
+.page {
+  width: 100%;
+  min-height: 100%;
+  background-color: #FFFFFF;
+  padding-bottom: 120px;
 }
 
 .header {
+  width: 100%;
+  background-color: #F2F5F9;
+  padding: clamp(36px, 4.5vw, 56px) var(--page-gutter) clamp(28px, 3.5vw, 40px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  gap: 20px;
 }
 
 .eyebrow {
-  display: inline-block;
+  display: block;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--slate-steel);
   margin-bottom: 8px;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.2vw, 40px);
-  font-weight: 400;
-  color: var(--ink-primary);
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   line-height: 1.08;
-  margin-bottom: 4px;
+  color: var(--ink-primary);
 }
 
 .subtitle {
-  font-size: var(--text-base);
+  margin-top: 8px;
+  font-size: var(--text-md);
   color: var(--ink-secondary);
+  max-width: 60ch;
 }
 
 .bannerSlot {
-  margin-bottom: var(--space-5);
-}
-
-.tabsRow {
-  margin-bottom: var(--space-6);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 480px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.cardHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.docIdentity {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.docName {
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.docMeta {
-  font-size: var(--text-xs);
-  color: var(--ink-secondary);
-  margin-top: 2px;
-}
-
-.badgesRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.infoStrip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-  font-size: var(--text-xs);
-}
-
-.infoItem {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink-primary);
-}
-
-.infoIcon {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.mono {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.complaint {
-  font-size: var(--text-sm);
-  color: var(--ink-secondary);
-  line-height: 1.5;
-}
-
-.complaint strong {
-  color: var(--ink-primary);
-}
-
-.inviteActions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.cardActions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
+  padding: 16px var(--page-gutter) 0;
 }
 
 .dismissBtn {
   background: transparent;
   border: none;
   color: inherit;
-  padding: 2px;
+  padding: 4px;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabsRow {
+  width: 100%;
+  padding: 16px var(--page-gutter);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background-color: #FFFFFF;
+}
+
+.list {
+  width: 100%;
+  padding-inline: var(--page-gutter);
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  padding: 24px 8px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: background-color 160ms ease;
+}
+
+.row:hover {
+  background-color: #F8FAFC;
+}
+
+.rowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.docIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.docName {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.docMeta {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.badgesRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.infoStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  padding-left: 62px;
+}
+
+@media (max-width: 640px) {
+  .infoStrip {
+    padding-left: 0;
+  }
+}
+
+.infoItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.infoIcon {
+  color: var(--slate-steel);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.complaint {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  padding-left: 62px;
+  max-width: 72ch;
+}
+
+@media (max-width: 640px) {
+  .complaint {
+    padding-left: 0;
+  }
+}
+
+.inviteActions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-left: 62px;
+}
+
+@media (max-width: 640px) {
+  .rowActions {
+    padding-left: 0;
+  }
 }

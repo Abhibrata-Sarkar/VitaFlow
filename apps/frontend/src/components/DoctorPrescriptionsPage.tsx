@@ -19,7 +19,6 @@ import {
   Badge,
   Banner,
   Button,
-  Card,
   EmptyState,
   Input,
   Spinner,
@@ -255,36 +254,37 @@ export const DoctorPrescriptionsPage: React.FC = () => {
     <EditorialPage className={styles.page}>
       <header className={styles.header}>
         <div>
+          <span className={styles.eyebrow}>Clinician prescribing</span>
           <h1 className={styles.title}>Prescriptions</h1>
           <p className={styles.subtitle}>
             Review drafts, digitally sign new prescriptions, void incorrect orders, and download
             clinical PDFs.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void fetchAll()} disabled={loading}>
+        <Button variant="obsidian" size="sm" onClick={() => void fetchAll()} disabled={loading}>
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
           Refresh
         </Button>
       </header>
 
-      <section className={styles.kpiGrid} aria-label="Prescription summary counts">
+      <section className={styles.kpiStrip} aria-label="Prescription summary counts">
         {[
           { label: 'Signed Prescriptions', value: counts.signed, dotClass: styles.kpiDotLow },
           { label: 'Drafts Pending Sign', value: counts.draft, dotClass: styles.kpiDotMod },
           { label: 'Needs Prescription', value: counts.needsRx, dotClass: '' },
           { label: 'Voided Records', value: counts.voided, dotClass: styles.kpiDotHigh },
         ].map((kpi) => (
-          <Card key={kpi.label} className={styles.kpiCard}>
+          <div key={kpi.label} className={styles.kpiCell}>
             <div className={styles.kpiLabel}>{kpi.label}</div>
             <div className={styles.kpiBottom}>
               <span className={styles.kpiValue}>{kpi.value}</span>
               <span className={`${styles.kpiDot} ${kpi.dotClass}`.trim()} aria-hidden="true" />
             </div>
-          </Card>
+          </div>
         ))}
       </section>
 
-      <Card className={styles.toolbar}>
+      <div className={styles.toolbar}>
         <SlidingTabs
           items={[
             { id: 'ALL' as const, label: 'All', count: counts.total + counts.needsRx },
@@ -310,20 +310,20 @@ export const DoctorPrescriptionsPage: React.FC = () => {
             placeholder="Search patient, complaint, or drug…"
           />
         </div>
-      </Card>
+      </div>
 
       {error && (
-        <Banner tone="danger" className={styles.errorBanner}>
-          {error}
-        </Banner>
+        <div className={styles.bannerSlot}>
+          <Banner tone="danger">{error}</Banner>
+        </div>
       )}
 
       {loading && appointments.length === 0 ? (
-        <Card className={styles.centerLoad}>
+        <div className={styles.centerLoad}>
           <Spinner label="Loading prescriptions…" />
-        </Card>
+        </div>
       ) : visiblePrescriptions.length === 0 && visibleNeedsRx.length === 0 ? (
-        <Card>
+        <div className={styles.emptyBand}>
           <EmptyState
             icon={<FileText size={28} aria-hidden="true" />}
             title="No matching prescriptions found"
@@ -333,17 +333,23 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                 : 'Prescriptions you draft or sign for patient appointments will appear here.'
             }
           />
-        </Card>
+        </div>
       ) : (
-        <div className={styles.stack}>
+        <div
+          className={`${styles.splitBody} ${
+            visibleNeedsRx.length === 0 || visiblePrescriptions.length === 0
+              ? styles.splitSingle
+              : ''
+          }`.trim()}
+        >
           {visibleNeedsRx.length > 0 && (
-            <section>
+            <section className={styles.needsCol}>
               <div className={styles.sectionLabel}>
-                Consultations Without an Active Prescription ({visibleNeedsRx.length})
+                Consultations Needing Rx ({visibleNeedsRx.length})
               </div>
-              <div className={styles.needsGrid}>
+              <div className={styles.needsList}>
                 {visibleNeedsRx.map((appt) => (
-                  <Card key={appt.id} className={styles.needsCard}>
+                  <div key={appt.id} className={styles.needsRow}>
                     <div className={styles.needsInfo}>
                       <div className={styles.needsName}>{appt.patientName || 'Patient'}</div>
                       <div className={styles.needsComplaint}>
@@ -353,18 +359,18 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                         {formatDate(appt.slotAt)} · {appt.status}
                       </div>
                     </div>
-                    <Button variant="primary" size="sm" onClick={() => setEditorTarget(appt)}>
+                    <Button variant="obsidian" size="sm" onClick={() => setEditorTarget(appt)}>
                       <PenLine size={13} aria-hidden="true" />
                       Write Rx
                     </Button>
-                  </Card>
+                  </div>
                 ))}
               </div>
             </section>
           )}
 
           {visiblePrescriptions.length > 0 && (
-            <section>
+            <section className={styles.rxCol}>
               <div className={styles.sectionLabel}>
                 Issued &amp; Draft Prescriptions ({visiblePrescriptions.length})
               </div>
@@ -374,14 +380,14 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                   const targetAppt = appt ?? apptById.get(rx.appointmentId);
                   const canDownload = rx.status === 'SIGNED' || rx.status === 'VOIDED';
                   return (
-                    <Card key={rx.id} className={styles.rxCard}>
+                    <article key={rx.id} className={styles.rxRow}>
                       <div className={styles.rxHead}>
                         <div>
                           <div className={styles.rxNameRow}>
                             <span className={styles.rxPatientName}>
                               {rx.patientName || targetAppt?.patientName || 'Patient'}
                             </span>
-                            <Badge tone={meta.tone} mono>
+                            <Badge tone={rx.status === 'SIGNED' ? 'mint' : meta.tone} mono>
                               {meta.label}
                             </Badge>
                           </div>
@@ -407,7 +413,7 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                           )}
                           {targetAppt && (
                             <Button
-                              variant={rx.status === 'DRAFT' ? 'primary' : 'soft'}
+                              variant={rx.status === 'DRAFT' ? 'obsidian' : 'soft'}
                               size="sm"
                               onClick={() => setEditorTarget(targetAppt)}
                             >
@@ -436,7 +442,7 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                       </div>
 
                       {rx.notes && (
-                        <div className={styles.notesBox}>
+                        <div className={styles.notesLine}>
                           <strong>Notes:</strong> {rx.notes}
                         </div>
                       )}
@@ -456,7 +462,7 @@ export const DoctorPrescriptionsPage: React.FC = () => {
                           <strong>Void reason:</strong> {rx.voidReason}
                         </div>
                       )}
-                    </Card>
+                    </article>
                   );
                 })}
               </div>

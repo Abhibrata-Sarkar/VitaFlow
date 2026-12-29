@@ -16,7 +16,8 @@ import {
 import type { Appointment, Prescription } from '../types';
 import { appointmentsApi, paymentsApi, prescriptionsApi } from '../services/api';
 import { EditorialPage } from '../motion/primitives';
-import { Banner, Button, Spinner, UrgencyTag } from '../ui';
+import { Badge, Banner, Button, Spinner, UrgencyTag } from '../ui';
+import storyCoastalImg from '../assets/story-coastal.jpg';
 import { DoctorPortrait } from './DoctorPortrait';
 import { CancelRefundModal } from './CancelRefundModal';
 import { MeetingSummaryModal } from './MeetingSummaryModal';
@@ -41,6 +42,7 @@ export const AppointmentDetail: React.FC = () => {
   const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const [refundSummary, setRefundSummary] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -97,171 +99,265 @@ export const AppointmentDetail: React.FC = () => {
 
   const details = appt ? getAppointmentStatusDetails(appt) : null;
   const canCancel = details ? details.canCancel : false;
+  const signedPrescriptions = prescriptions.filter((p) => p.status === 'SIGNED');
 
   return (
     <EditorialPage className={styles.page}>
-      <div className={styles.backRow}>
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Back</span>
-        </Button>
-      </div>
+      {/* Full-Width Atmospheric Visit Banner */}
+      <header className={styles.heroBanner}>
+        {!heroImgFailed && (
+          <img
+            src={storyCoastalImg}
+            alt=""
+            className={styles.heroImg}
+            aria-hidden="true"
+            onError={() => setHeroImgFailed(true)}
+          />
+        )}
+        <div className={styles.heroScrim} aria-hidden="true" />
 
-      {loading && <Spinner label="Loading appointment details…" />}
-      {error && <Banner tone="danger">{error}</Banner>}
+        <div className={styles.heroInner}>
+          <button type="button" onClick={() => navigate(-1)} className={styles.heroBackBtn}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back</span>
+          </button>
 
-      {appt && (
-        <article className={styles.card}>
-          <div className={styles.header}>
-            <DoctorPortrait
-              id={appt.doctorId}
-              avatarUrl={appt.doctorAvatarUrl}
-              name={appt.doctorName}
-              size={60}
-            />
-            <div className={styles.identity}>
-              <h1 className={styles.title}>{appt.doctorName}</h1>
-              <div className={styles.sub}>
-                {appt.doctorSpecialty} &middot; {appt.doctorHospital}
+          {appt && (
+            <div className={styles.heroContent}>
+              <div>
+                <span className={styles.heroEyebrow}>
+                  Visit ref · {appt.id.slice(0, 8).toUpperCase()}
+                </span>
+                <h1 className={styles.heroTitle}>{appt.doctorName}</h1>
+                <p className={styles.heroSub}>
+                  {appt.doctorSpecialty}
+                  {appt.doctorHospital ? ` · ${appt.doctorHospital}` : ''}
+                </p>
+              </div>
+              <div className={styles.heroBadges}>
+                <UrgencyTag level={appt.urgency} />
+                <Badge tone={appt.status === 'COMPLETED' ? 'mint' : 'neutral'} mono>
+                  {details?.label || appt.status}
+                </Badge>
               </div>
             </div>
-            <UrgencyTag level={appt.urgency} />
-          </div>
+          )}
+        </div>
+      </header>
 
-          <div className={styles.metaGrid}>
-            <div className={styles.metaItem}>
-              <Calendar size={15} className={styles.metaIcon} aria-hidden="true" />
-              <span>
-                <strong>Date:</strong> <span className={styles.mono}>{formatSlot(appt.slotAt)}</span>
-              </span>
-            </div>
-            <div className={styles.metaItem}>
-              {appt.consultationType === 'VIDEO' ? (
-                <Video size={15} className={styles.metaIcon} aria-hidden="true" />
-              ) : (
-                <MapPin size={15} className={styles.metaIcon} aria-hidden="true" />
+      {loading && (
+        <div className={styles.statePad}>
+          <Spinner label="Loading appointment details…" />
+        </div>
+      )}
+
+      {error && (
+        <div className={styles.statePad}>
+          <Banner tone="danger">{error}</Banner>
+        </div>
+      )}
+
+      {/* Clean Asymmetric 65 / 35 Split */}
+      {appt && (
+        <div className={styles.splitGrid}>
+          {/* Left (~65%): Timeline, Triage Brief & Actions */}
+          <main className={styles.mainCol}>
+            {details?.key === 'EXPIRED' && (
+              <Banner tone="danger" title="Appointment Expired">
+                Scheduled slot ({formatSlot(appt.slotAt)}) passed without attendance. The consultation room is closed.
+              </Banner>
+            )}
+
+            {(appt.status === 'CANCELLED' || refundSummary) && (
+              <Banner tone="danger" title="Appointment Cancelled">
+                {refundSummary || 'Your reserved slot has been released.'}
+              </Banner>
+            )}
+
+            <section className={styles.sectionBlock}>
+              <span className={styles.sectionLabel}>Visit timeline</span>
+              <dl className={styles.metaList}>
+                <div className={styles.metaRow}>
+                  <dt className={styles.metaKey}>
+                    <Calendar size={14} aria-hidden="true" />
+                    <span>Scheduled</span>
+                  </dt>
+                  <dd className={`${styles.metaVal} ${styles.mono}`}>{formatSlot(appt.slotAt)}</dd>
+                </div>
+                <div className={styles.metaRow}>
+                  <dt className={styles.metaKey}>
+                    {appt.consultationType === 'VIDEO' ? (
+                      <Video size={14} aria-hidden="true" />
+                    ) : (
+                      <MapPin size={14} aria-hidden="true" />
+                    )}
+                    <span>Mode</span>
+                  </dt>
+                  <dd className={styles.metaVal}>
+                    {appt.consultationType === 'VIDEO'
+                      ? 'Encrypted video consult'
+                      : 'In-person at hospital'}
+                  </dd>
+                </div>
+                <div className={styles.metaRow}>
+                  <dt className={styles.metaKey}>
+                    <Clock size={14} aria-hidden="true" />
+                    <span>Status</span>
+                  </dt>
+                  <dd className={styles.metaVal}>{details?.label || appt.status}</dd>
+                </div>
+              </dl>
+            </section>
+
+            {appt.chiefComplaint && (
+              <section className={styles.sectionBlock}>
+                <span className={styles.sectionLabel}>Reported concern &amp; triage brief</span>
+                <p className={styles.complaintText}>{appt.chiefComplaint}</p>
+              </section>
+            )}
+
+            {signedPrescriptions.length > 0 && (
+              <section className={styles.sectionBlock}>
+                <span className={styles.sectionLabel}>Signed prescriptions</span>
+                <div className={styles.rxActionsList}>
+                  {signedPrescriptions.map((rx) => (
+                    <div key={rx.id} className={styles.rxRow}>
+                      <div>
+                        <div className={styles.rxTitle}>
+                          {rx.items.length} prescribed item{rx.items.length === 1 ? '' : 's'}
+                        </div>
+                        <div className={styles.rxMeta}>
+                          Signed {new Date(rx.signedAt ?? rx.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <div className={styles.rxBtns}>
+                        <Button
+                          size="sm"
+                          variant="obsidian"
+                          loading={busyActionId === `rx-${rx.id}`}
+                          onClick={() => handleDownloadRx(rx.id)}
+                        >
+                          <Download size={14} aria-hidden="true" />
+                          <span>Download Prescription (PDF)</span>
+                        </Button>
+                        {rx.items && rx.items.length > 0 && (
+                          <Button
+                            size="sm"
+                            variant="soft"
+                            loading={busyActionId === `order-${rx.id}`}
+                            onClick={() => handleOrderMedicines(rx)}
+                          >
+                            <ShoppingBag size={14} aria-hidden="true" />
+                            <span>Order Prescribed Medicines</span>
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {appt.rescheduleCount != null && appt.rescheduleCount > 0 && (
+              <div className={styles.rescheduleMeta}>
+                <CalendarClock size={13} aria-hidden="true" />
+                <span>
+                  Rescheduled {appt.rescheduleCount}{' '}
+                  {appt.rescheduleCount === 1 ? 'time' : 'times'}
+                  {appt.lastRescheduledAt &&
+                    ` · last change ${new Date(appt.lastRescheduledAt).toLocaleDateString()}`}
+                </span>
+              </div>
+            )}
+
+            <div className={styles.actions}>
+              {details?.canJoinCall && appt.consultationType === 'VIDEO' && (
+                <Button variant="obsidian" onClick={() => navigate(`/consultation/${appt.id}`)}>
+                  <Video size={15} aria-hidden="true" />
+                  <span>Enter Video Consultation</span>
+                </Button>
               )}
-              <span>
-                <strong>Mode:</strong>{' '}
-                {appt.consultationType === 'VIDEO'
-                  ? 'Encrypted video consult'
-                  : 'In-person at hospital'}
-              </span>
-            </div>
-            <div className={styles.metaItem}>
-              <Clock size={15} className={styles.metaIcon} aria-hidden="true" />
-              <span>
-                <strong>Status:</strong> {details?.label || appt.status}
-              </span>
-            </div>
-          </div>
 
-          {details?.key === 'EXPIRED' && (
-            <Banner tone="danger" title="Appointment Expired">
-              Scheduled slot ({formatSlot(appt.slotAt)}) passed without attendance. The consultation room is closed.
-            </Banner>
-          )}
+              {appt.consultationType === 'VIDEO' && appt.status === 'COMPLETED' && (
+                <Button variant="obsidian" onClick={() => setShowSummaryModal(true)}>
+                  <FileText size={15} aria-hidden="true" />
+                  <span>View Consultation Summary</span>
+                </Button>
+              )}
 
-          {(appt.status === 'CANCELLED' || refundSummary) && (
-            <Banner tone="danger" title="Appointment Cancelled">
-              {refundSummary || 'Your reserved slot has been released.'}
-            </Banner>
-          )}
+              {(details?.key === 'EXPIRED' || details?.key === 'CANCELLED') && (
+                <Button variant="obsidian" onClick={() => navigate('/book')}>
+                  <Calendar size={15} aria-hidden="true" />
+                  <span>Book New Consultation</span>
+                </Button>
+              )}
 
-          {appt.chiefComplaint && (
-            <div>
-              <div className={styles.sectionLabel}>Reported concern</div>
-              <p className={styles.complaintText}>{appt.chiefComplaint}</p>
-            </div>
-          )}
+              {appt.status === 'COMPLETED' && (
+                <Button
+                  variant="secondary"
+                  loading={busyActionId === `inv-${appt.id}`}
+                  onClick={() => handleDownloadInvoice(appt.id)}
+                >
+                  <Receipt size={15} aria-hidden="true" />
+                  <span>Download Invoice (PDF)</span>
+                </Button>
+              )}
 
-          <div className={styles.actions}>
-            {details?.canJoinCall && appt.consultationType === 'VIDEO' && (
-              <Button onClick={() => navigate(`/consultation/${appt.id}`)}>
-                <Video size={15} aria-hidden="true" />
-                <span>Enter Video Consultation</span>
-              </Button>
-            )}
-
-            {appt.consultationType === 'VIDEO' && appt.status === 'COMPLETED' && (
-              <Button onClick={() => setShowSummaryModal(true)}>
-                <FileText size={15} aria-hidden="true" />
-                <span>View Consultation Summary</span>
-              </Button>
-            )}
-
-            {(details?.key === 'EXPIRED' || details?.key === 'CANCELLED') && (
-              <Button onClick={() => navigate('/book')}>
-                <Calendar size={15} aria-hidden="true" />
-                <span>Book New Consultation</span>
-              </Button>
-            )}
-
-            {appt.status === 'COMPLETED' && (
-              <Button
-                variant="secondary"
-                loading={busyActionId === `inv-${appt.id}`}
-                onClick={() => handleDownloadInvoice(appt.id)}
-              >
-                <Receipt size={15} aria-hidden="true" />
-                <span>Download Invoice (PDF)</span>
-              </Button>
-            )}
-
-            {prescriptions
-              .filter((p) => p.status === 'SIGNED')
-              .map((rx) => (
-                <React.Fragment key={rx.id}>
-                  <Button
-                    loading={busyActionId === `rx-${rx.id}`}
-                    onClick={() => handleDownloadRx(rx.id)}
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    <span>Download Prescription (PDF)</span>
+              {canCancel && (
+                <>
+                  <Button variant="secondary" onClick={() => setIsRescheduleModalOpen(true)}>
+                    <CalendarClock size={14} aria-hidden="true" />
+                    <span>Reschedule</span>
                   </Button>
-                  {rx.items && rx.items.length > 0 && (
-                    <Button
-                      variant="soft"
-                      loading={busyActionId === `order-${rx.id}`}
-                      onClick={() => handleOrderMedicines(rx)}
-                    >
-                      <ShoppingBag size={15} aria-hidden="true" />
-                      <span>Order Prescribed Medicines</span>
-                    </Button>
-                  )}
-                </React.Fragment>
-              ))}
-
-            <Button variant="secondary" onClick={() => navigate('/prescriptions')}>
-              View all prescriptions
-            </Button>
-
-            {canCancel && (
-              <>
-                <Button variant="secondary" onClick={() => setIsRescheduleModalOpen(true)}>
-                  <CalendarClock size={14} aria-hidden="true" />
-                  <span>Reschedule</span>
-                </Button>
-                <Button variant="dangerSoft" onClick={() => setIsCancelModalOpen(true)}>
-                  <XCircle size={14} aria-hidden="true" />
-                  <span>Cancel &amp; Refund Policy</span>
-                </Button>
-              </>
-            )}
-          </div>
-
-          {appt.rescheduleCount != null && appt.rescheduleCount > 0 && (
-            <div className={styles.rescheduleMeta}>
-              <CalendarClock size={12} aria-hidden="true" />
-              <span>
-                Rescheduled {appt.rescheduleCount}{' '}
-                {appt.rescheduleCount === 1 ? 'time' : 'times'}
-                {appt.lastRescheduledAt &&
-                  ` · last change ${new Date(appt.lastRescheduledAt).toLocaleDateString()}`}
-              </span>
+                  <Button variant="dangerSoft" onClick={() => setIsCancelModalOpen(true)}>
+                    <XCircle size={14} aria-hidden="true" />
+                    <span>Cancel &amp; Refund Policy</span>
+                  </Button>
+                </>
+              )}
             </div>
-          )}
-        </article>
+          </main>
+
+          {/* Right (~35%): Attending Specialist & Receipt Rail */}
+          <aside className={styles.sideRail}>
+            <span className={styles.sectionLabel}>Attending physician</span>
+            <div className={styles.docCardRow}>
+              <DoctorPortrait
+                id={appt.doctorId}
+                avatarUrl={appt.doctorAvatarUrl}
+                name={appt.doctorName}
+                size={68}
+              />
+              <div>
+                <h2 className={styles.railDocName}>{appt.doctorName}</h2>
+                <p className={styles.railDocSpec}>{appt.doctorSpecialty}</p>
+                {appt.doctorHospital && (
+                  <p className={styles.railDocHosp}>{appt.doctorHospital}</p>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.railMeta}>
+              <div className={styles.railMetaRow}>
+                <span>Reference</span>
+                <span className={styles.mono}>{appt.id.slice(0, 12).toUpperCase()}</span>
+              </div>
+              <div className={styles.railMetaRow}>
+                <span>Facility</span>
+                <span>{appt.doctorHospital || 'VitaFlow Partner Clinic'}</span>
+              </div>
+            </div>
+
+            <div className={styles.railLinks}>
+              <Button variant="secondary" fullWidth onClick={() => navigate('/prescriptions')}>
+                View all prescriptions
+              </Button>
+              <Button variant="ghost" fullWidth onClick={() => navigate('/appointments')}>
+                Back to all visits
+              </Button>
+            </div>
+          </aside>
+        </div>
       )}
 
       {appt && (

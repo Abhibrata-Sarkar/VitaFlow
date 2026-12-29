@@ -260,8 +260,8 @@ export const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
         onClose={() => {
           if (!busy) onClose();
         }}
-        maxWidth={840}
-        zIndex={1200}
+        maxWidth={960}
+        zIndex={100}
         ariaLabel="Prescription editor"
       >
         <div className={styles.header}>
@@ -270,7 +270,7 @@ export const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
             <div className={styles.meta}>
               <span>{patientName ? `For ${patientName}` : 'Patient'}</span>
               {active && (
-                <Badge tone={active.status === 'SIGNED' ? 'low' : 'accent'} mono>
+                <Badge tone={active.status === 'SIGNED' ? 'mint' : 'accent'} mono>
                   {active.status}
                 </Badge>
               )}
@@ -288,229 +288,241 @@ export const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
 
         <div className={styles.body}>
           {isSigned && (
-            <Banner tone="success">
-              Signed on {active.signedAt ? new Date(active.signedAt).toLocaleString() : '—'}. This
-              prescription is immutable (DR-03). To correct an error, void it and issue a new one.
-            </Banner>
+            <div className={styles.bannerWrap}>
+              <Banner tone="success">
+                Signed on {active.signedAt ? new Date(active.signedAt).toLocaleString() : '—'}. This
+                prescription is immutable (DR-03). To correct an error, void it and issue a new one.
+              </Banner>
+            </div>
           )}
 
-          {error && <Banner tone="danger">{error}</Banner>}
+          {error && (
+            <div className={styles.bannerWrap}>
+              <Banner tone="danger">{error}</Banner>
+            </div>
+          )}
 
           {busy === 'load' ? (
             <div className={styles.centerLoad}>
               <Spinner label="Loading prescription…" />
             </div>
           ) : (
-            <>
-              <Textarea
-                label="Clinical notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                disabled={!canEdit}
-                rows={2}
-                placeholder="e.g. patient has mild penicillin sensitivity; monitor for rash."
-              />
-
-              <div>
-                <div className={styles.sectionLabel}>Recommend a follow-up (optional)</div>
-                <div className={styles.followUpRow}>
-                  <span>in</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={365}
-                    aria-label="Follow-up days"
-                    value={followUpAfterDays}
-                    onChange={(e) => setFollowUpAfterDays(e.target.value)}
-                    disabled={!canEdit}
-                    placeholder="e.g. 14"
-                    className={styles.daysInput}
-                  />
-                  <span>days</span>
-                  {followUpAfterDays && Number(followUpAfterDays) > 0 && (
-                    <span className={styles.followUpHint}>
-                      → patient will see a &ldquo;Book follow-up&rdquo; button on this prescription
-                    </span>
-                  )}
-                </div>
-                <Input
-                  type="text"
-                  value={followUpNotes}
-                  onChange={(e) => setFollowUpNotes(e.target.value)}
-                  disabled={!canEdit || !followUpAfterDays}
-                  placeholder="Short note the patient sees (e.g. to review blood pressure trend)"
+            <div className={styles.splitGrid}>
+              {/* Left Calm Clinical Context Column */}
+              <div className={styles.contextCol}>
+                <Textarea
+                  label="Clinical notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  disabled={!canEdit}
+                  rows={3}
+                  placeholder="e.g. patient has mild penicillin sensitivity; monitor for rash."
                 />
-              </div>
 
-              <div className={styles.medsHead}>
-                <div className={styles.sectionLabel} style={{ marginBottom: 0 }}>
-                  Medications
+                <div>
+                  <div className={styles.sectionLabel}>Recommend a follow-up (optional)</div>
+                  <div className={styles.followUpRow}>
+                    <span>in</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={365}
+                      aria-label="Follow-up days"
+                      value={followUpAfterDays}
+                      onChange={(e) => setFollowUpAfterDays(e.target.value)}
+                      disabled={!canEdit}
+                      placeholder="e.g. 14"
+                      className={styles.daysInput}
+                    />
+                    <span>days</span>
+                  </div>
+                  {followUpAfterDays && Number(followUpAfterDays) > 0 && (
+                    <div className={styles.followUpHint} style={{ marginBottom: 8 }}>
+                      → patient will see a &ldquo;Book follow-up&rdquo; button on this prescription
+                    </div>
+                  )}
+                  <Input
+                    type="text"
+                    value={followUpNotes}
+                    onChange={(e) => setFollowUpNotes(e.target.value)}
+                    disabled={!canEdit || !followUpAfterDays}
+                    placeholder="Short note (e.g. review BP trend)"
+                  />
                 </div>
-                {canEdit && (
-                  <Button variant="soft" size="sm" onClick={addItem}>
-                    <Plus size={14} aria-hidden="true" />
-                    Add medication
-                  </Button>
+
+                {voidedHistory.length > 0 && (
+                  <div>
+                    <div className={styles.sectionLabel}>Prior voided versions</div>
+                    <div className={styles.voidHistoryList}>
+                      {voidedHistory.map((v) => (
+                        <div key={v.id} className={styles.voidHistoryRow}>
+                          VOIDED {new Date(v.createdAt).toLocaleString()} ·{' '}
+                          {v.voidReason ?? 'no reason'}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
 
-              <div className={styles.medsList}>
-                {items.map((it, idx) => (
-                  <div
-                    key={idx}
-                    className={`${styles.medCard} ${canEdit ? '' : styles.medCardReadOnly}`.trim()}
-                  >
-                    <div className={styles.medGrid}>
-                      <div>
-                        <label className={styles.cellLabel}>Drug name</label>
-                        <input
-                          value={it.drugName}
-                          onChange={(e) => updateItem(idx, { drugName: e.target.value })}
-                          disabled={!canEdit}
-                          placeholder="e.g. Paracetamol"
-                          className={styles.cellInput}
-                        />
-                      </div>
-                      <div>
-                        <label className={styles.cellLabel}>Dose</label>
-                        <input
-                          value={it.dose}
-                          onChange={(e) => updateItem(idx, { dose: e.target.value })}
-                          disabled={!canEdit}
-                          placeholder="e.g. 500 mg"
-                          className={styles.cellInput}
-                        />
-                      </div>
-                      <div>
-                        <label className={styles.cellLabel}>How often</label>
-                        <input
-                          value={it.frequency}
-                          onChange={(e) => updateItem(idx, { frequency: e.target.value })}
-                          disabled={!canEdit}
-                          placeholder="e.g. 3 times a day"
-                          className={styles.cellInput}
-                        />
-                      </div>
-                      <div>
-                        <label className={styles.cellLabel}>For how long</label>
-                        <input
-                          value={it.duration}
-                          onChange={(e) => updateItem(idx, { duration: e.target.value })}
-                          disabled={!canEdit}
-                          placeholder="e.g. 5 days"
-                          className={styles.cellInput}
-                        />
-                      </div>
-                      {canEdit && items.length > 1 ? (
-                        <button
-                          type="button"
-                          onClick={() => removeItem(idx)}
-                          title="Remove medication"
-                          aria-label={`Remove medication ${idx + 1}`}
-                          className={styles.removeMedBtn}
-                        >
-                          <Trash2 size={15} aria-hidden="true" />
-                        </button>
-                      ) : (
-                        <div />
-                      )}
-                    </div>
-
-                    <div>
-                      <span className={styles.cellLabel}>When to take it · pick one or more</span>
-                      <div
-                        role="group"
-                        aria-label="When to take this medication"
-                        className={styles.chipsWrap}
-                      >
-                        {MEAL_CHIPS.map((opt) => {
-                          const isActive = (it.mealTimings ?? []).includes(opt.value);
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              role="radio"
-                              aria-checked={isActive}
-                              disabled={!canEdit}
-                              onClick={() =>
-                                updateItem(idx, {
-                                  mealTimings: toggleTiming(it.mealTimings, opt.value),
-                                })
-                              }
-                              className={`${styles.timingChip} ${
-                                isActive ? styles.timingChipActive : ''
-                              }`.trim()}
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                        <span className={styles.chipDivider} aria-hidden="true" />
-                        {OTHER_CHIPS.map((opt) => {
-                          const isActive = (it.mealTimings ?? []).includes(opt.value);
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              role="radio"
-                              aria-checked={isActive}
-                              disabled={!canEdit}
-                              onClick={() =>
-                                updateItem(idx, {
-                                  mealTimings: toggleTiming(it.mealTimings, opt.value),
-                                })
-                              }
-                              className={[
-                                styles.timingChip,
-                                opt.value === 'UNSPECIFIED' && !isActive
-                                  ? styles.timingChipMuted
-                                  : '',
-                                isActive ? styles.timingChipActive : '',
-                              ]
-                                .filter(Boolean)
-                                .join(' ')}
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className={styles.cellLabel}>Extra notes (optional)</label>
-                      <input
-                        value={it.instructions ?? ''}
-                        onChange={(e) => updateItem(idx, { instructions: e.target.value })}
-                        disabled={!canEdit}
-                        placeholder="e.g. with plenty of water; avoid alcohol"
-                        className={styles.cellInput}
-                      />
-                    </div>
-
-                    <div className={styles.previewLine}>
-                      Patient will see: <strong>{it.drugName || '(drug)'}</strong> —{' '}
-                      {describePrescriptionItem(it) || '…'}
-                      {it.instructions ? ` · ${it.instructions}` : ''}
-                    </div>
+              {/* Right Open Hairline-Divided Medications Stage */}
+              <div className={styles.medsCol}>
+                <div className={styles.medsHead}>
+                  <div className={styles.sectionLabel} style={{ marginBottom: 0 }}>
+                    Medications ({items.length})
                   </div>
-                ))}
-              </div>
-
-              {voidedHistory.length > 0 && (
-                <div>
-                  <div className={styles.sectionLabel}>Prior voided versions</div>
-                  <div className={styles.voidHistoryList}>
-                    {voidedHistory.map((v) => (
-                      <div key={v.id} className={styles.voidHistoryRow}>
-                        VOIDED {new Date(v.createdAt).toLocaleString()} ·{' '}
-                        {v.voidReason ?? 'no reason'}
-                      </div>
-                    ))}
-                  </div>
+                  {canEdit && (
+                    <Button variant="secondary" size="sm" onClick={addItem}>
+                      <Plus size={14} aria-hidden="true" />
+                      Add medication
+                    </Button>
+                  )}
                 </div>
-              )}
-            </>
+
+                <div className={styles.medsList}>
+                  {items.map((it, idx) => (
+                    <div
+                      key={idx}
+                      className={`${styles.medRow} ${canEdit ? '' : styles.medRowReadOnly}`.trim()}
+                    >
+                      <div className={styles.medGrid}>
+                        <div>
+                          <label className={styles.cellLabel}>Drug name</label>
+                          <input
+                            value={it.drugName}
+                            onChange={(e) => updateItem(idx, { drugName: e.target.value })}
+                            disabled={!canEdit}
+                            placeholder="e.g. Paracetamol"
+                            className={styles.cellInput}
+                          />
+                        </div>
+                        <div>
+                          <label className={styles.cellLabel}>Dose</label>
+                          <input
+                            value={it.dose}
+                            onChange={(e) => updateItem(idx, { dose: e.target.value })}
+                            disabled={!canEdit}
+                            placeholder="e.g. 500 mg"
+                            className={styles.cellInput}
+                          />
+                        </div>
+                        <div>
+                          <label className={styles.cellLabel}>How often</label>
+                          <input
+                            value={it.frequency}
+                            onChange={(e) => updateItem(idx, { frequency: e.target.value })}
+                            disabled={!canEdit}
+                            placeholder="e.g. 3 times a day"
+                            className={styles.cellInput}
+                          />
+                        </div>
+                        <div>
+                          <label className={styles.cellLabel}>For how long</label>
+                          <input
+                            value={it.duration}
+                            onChange={(e) => updateItem(idx, { duration: e.target.value })}
+                            disabled={!canEdit}
+                            placeholder="e.g. 5 days"
+                            className={styles.cellInput}
+                          />
+                        </div>
+                        {canEdit && items.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() => removeItem(idx)}
+                            title="Remove medication"
+                            aria-label={`Remove medication ${idx + 1}`}
+                            className={styles.removeMedBtn}
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <div />
+                        )}
+                      </div>
+
+                      <div>
+                        <span className={styles.cellLabel}>When to take it · pick one or more</span>
+                        <div
+                          role="group"
+                          aria-label="When to take this medication"
+                          className={styles.chipsWrap}
+                        >
+                          {MEAL_CHIPS.map((opt) => {
+                            const isActive = (it.mealTimings ?? []).includes(opt.value);
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={isActive}
+                                disabled={!canEdit}
+                                onClick={() =>
+                                  updateItem(idx, {
+                                    mealTimings: toggleTiming(it.mealTimings, opt.value),
+                                  })
+                                }
+                                className={`${styles.timingChip} ${
+                                  isActive ? styles.timingChipActive : ''
+                                }`.trim()}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                          <span className={styles.chipDivider} aria-hidden="true" />
+                          {OTHER_CHIPS.map((opt) => {
+                            const isActive = (it.mealTimings ?? []).includes(opt.value);
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={isActive}
+                                disabled={!canEdit}
+                                onClick={() =>
+                                  updateItem(idx, {
+                                    mealTimings: toggleTiming(it.mealTimings, opt.value),
+                                  })
+                                }
+                                className={[
+                                  styles.timingChip,
+                                  opt.value === 'UNSPECIFIED' && !isActive
+                                    ? styles.timingChipMuted
+                                    : '',
+                                  isActive ? styles.timingChipActive : '',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' ')}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className={styles.cellLabel}>Extra notes (optional)</label>
+                        <input
+                          value={it.instructions ?? ''}
+                          onChange={(e) => updateItem(idx, { instructions: e.target.value })}
+                          disabled={!canEdit}
+                          placeholder="e.g. with plenty of water; avoid alcohol"
+                          className={styles.cellInput}
+                        />
+                      </div>
+
+                      <div className={styles.previewLine}>
+                        Patient will see: <strong>{it.drugName || '(drug)'}</strong> —{' '}
+                        {describePrescriptionItem(it) || '…'}
+                        {it.instructions ? ` · ${it.instructions}` : ''}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
@@ -537,7 +549,7 @@ export const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                 Save draft
               </Button>
               <Button
-                variant="primary"
+                variant="obsidian"
                 size="sm"
                 loading={busy === 'sign'}
                 disabled={Boolean(busy) && busy !== 'sign'}
@@ -580,7 +592,7 @@ export const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
           if (busy !== 'void') setVoidOpen(false);
         }}
         maxWidth={440}
-        zIndex={1260}
+        zIndex={110}
         ariaLabel="Void prescription"
       >
         <div className={styles.voidOverlay}>

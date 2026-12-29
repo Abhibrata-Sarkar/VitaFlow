@@ -130,45 +130,62 @@ export const PatientProfile: React.FC = () => {
 
   return (
     <EditorialPage className={styles.page}>
-      <div className={styles.backRow}>
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Back</span>
-        </Button>
-      </div>
+      <div className={styles.splitShell}>
+        <aside className={styles.profileRail}>
+          <div className={styles.backRow}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>Back</span>
+            </Button>
+          </div>
 
-      <header className={styles.header}>
-        <span className={styles.eyebrow}>Account &amp; health details</span>
-        <h1 className={styles.title}>My profile</h1>
-        <p className={styles.subtitle}>
-          Keeping your profile accurate helps physicians tailor care and reach your emergency contact if needed.
-        </p>
-      </header>
+          <header className={styles.header}>
+            <span className={styles.eyebrow}>Account &amp; health details</span>
+            <h1 className={styles.title}>My profile</h1>
+            <p className={styles.subtitle}>
+              Keeping your profile accurate helps physicians tailor care and reach your emergency contact if needed.
+            </p>
+          </header>
 
-      {loading && <Spinner label="Loading profile…" />}
+          {profile && (
+            <div className={styles.railIdentity}>
+              <div className={styles.railName}>{profile.fullName || 'VitaFlow Patient'}</div>
+              <div className={styles.railEmail}>{profile.email}</div>
+              {(profile.bloodGroup || profile.addressCity) && (
+                <div className={styles.railMeta}>
+                  {profile.bloodGroup && <span>Blood group · {profile.bloodGroup}</span>}
+                  {profile.addressCity && <span>{profile.addressCity}</span>}
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
 
-      {error && (
-        <div className={styles.alertSlot}>
-          <Banner tone="danger">{error}</Banner>
-        </div>
-      )}
+        <main className={styles.formStage}>
+          {loading && <Spinner label="Loading profile…" />}
 
-      <AnimatePresence>
-        {savedBanner && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={FADE_FAST}
-            className={styles.alertSlot}
-          >
-            <Banner tone="success">Profile saved</Banner>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {error && (
+            <div className={styles.alertSlot}>
+              <Banner tone="danger">{error}</Banner>
+            </div>
+          )}
 
-      {profile && (
-        <>
+          <AnimatePresence>
+            {savedBanner && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={FADE_FAST}
+                className={styles.alertSlot}
+              >
+                <Banner tone="success">Profile saved</Banner>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {profile && (
+            <>
           <section className={styles.card}>
             <div className={`${styles.sectionHeading} ${styles.sectionHeadingFirst}`}>
               <UserCircle2 size={17} aria-hidden="true" />
@@ -279,7 +296,7 @@ export const PatientProfile: React.FC = () => {
             </div>
 
             <div className={styles.saveRow}>
-              <Button loading={saving} onClick={handleSave}>
+              <Button variant="obsidian" loading={saving} onClick={handleSave}>
                 <Save size={15} aria-hidden="true" />
                 <span>{saving ? 'Saving…' : 'Save changes'}</span>
               </Button>
@@ -303,7 +320,7 @@ export const PatientProfile: React.FC = () => {
                     Download a JSON archive containing your consultations, triage notes, prescriptions, attachments, and profile details.
                   </p>
                 </div>
-                <Button fullWidth loading={exporting} onClick={handleExport}>
+                <Button variant="obsidian" fullWidth loading={exporting} onClick={handleExport}>
                   <Download size={14} aria-hidden="true" />
                   <span>{exporting ? 'Preparing Export…' : 'Export My Records (JSON)'}</span>
                 </Button>
@@ -397,6 +414,8 @@ export const PatientProfile: React.FC = () => {
           </ModalShell>
         </>
       )}
+        </main>
+      </div>
     </EditorialPage>
   );
 };

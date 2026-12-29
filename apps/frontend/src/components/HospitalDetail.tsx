@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Building2, MapPin, Phone, Stethoscope } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, MapPin, Phone, Stethoscope } from 'lucide-react';
 import { EditorialPage, StaggerItem, StaggerList } from '../motion/primitives';
 import { Banner, Button, EmptyState, Spinner } from '../ui';
+import storyRidgeImg from '../assets/story-ridge.jpg';
 import { DoctorPortrait } from './DoctorPortrait';
 import type { Doctor, Hospital } from '../types';
 import { doctorsApi, hospitalsApi } from '../services/api';
@@ -15,6 +16,7 @@ export const HospitalDetail: React.FC = () => {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -31,89 +33,131 @@ export const HospitalDetail: React.FC = () => {
 
   return (
     <EditorialPage className={styles.page}>
-      <div className={styles.backRow}>
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Back</span>
-        </Button>
-      </div>
+      <header className={styles.heroBanner}>
+        {!heroImgFailed && (
+          <img
+            src={storyRidgeImg}
+            alt=""
+            className={styles.heroImg}
+            aria-hidden="true"
+            onError={() => setHeroImgFailed(true)}
+          />
+        )}
+        <div className={styles.heroScrim} aria-hidden="true" />
 
-      {loading && <Spinner label="Loading hospital details…" />}
-      {error && <Banner tone="danger">{error}</Banner>}
+        <div className={styles.heroInner}>
+          <button type="button" onClick={() => navigate(-1)} className={styles.heroBackBtn}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back</span>
+          </button>
+
+          {hospital && (
+            <div className={styles.heroCopy}>
+              <span className={styles.heroEyebrow}>Partner facility · PMJAY</span>
+              <h1 className={styles.title}>{hospital.name}</h1>
+              {hospital.address && (
+                <div className={styles.metaLine}>
+                  <MapPin size={14} aria-hidden="true" />
+                  <span>
+                    {hospital.address}
+                    {[hospital.city, hospital.state, hospital.pincode].filter(Boolean).length > 0 &&
+                      `, ${[hospital.city, hospital.state, hospital.pincode].filter(Boolean).join(', ')}`}
+                  </span>
+                </div>
+              )}
+              {hospital.phone && (
+                <div className={styles.metaLine}>
+                  <Phone size={14} aria-hidden="true" />
+                  <span>{hospital.phone}</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {loading && (
+        <div className={styles.statePad}>
+          <Spinner label="Loading hospital details…" />
+        </div>
+      )}
+      {error && (
+        <div className={styles.statePad}>
+          <Banner tone="danger">{error}</Banner>
+        </div>
+      )}
 
       {hospital && (
         <>
-          <section className={styles.heroCard}>
-            <div className={styles.heroHead}>
-              <span className={styles.iconBox} aria-hidden="true">
-                <Building2 size={22} />
-              </span>
-              <div>
-                <h1 className={styles.title}>{hospital.name}</h1>
-                {hospital.address && (
-                  <div className={styles.metaLine}>
-                    <MapPin size={14} className={styles.metaIcon} aria-hidden="true" />
-                    <span>
-                      {hospital.address}
-                      {[hospital.city, hospital.state, hospital.pincode].filter(Boolean).length > 0 &&
-                        `, ${[hospital.city, hospital.state, hospital.pincode].filter(Boolean).join(', ')}`}
-                    </span>
-                  </div>
-                )}
-                {hospital.phone && (
-                  <div className={styles.metaLine}>
-                    <Phone size={14} className={styles.metaIcon} aria-hidden="true" />
-                    <span>{hospital.phone}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {hospital.specialties.length > 0 && (
+          {hospital.specialties.length > 0 && (
+            <section className={styles.deptBand}>
+              <span className={styles.bandEyebrow}>Departments &amp; specialties</span>
               <div className={styles.chipRow}>
                 {hospital.specialties.map((s) => (
-                  <span key={s} className={styles.chip}>
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => navigate(`/doctors?specialty=${encodeURIComponent(s)}`)}
+                    className={styles.chip}
+                  >
                     {s}
-                  </span>
+                  </button>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
 
-          <h2 className={styles.sectionTitle}>Doctors at this hospital</h2>
+          <section className={styles.doctorsBand}>
+            <div className={styles.doctorsHeader}>
+              <h2 className={styles.sectionTitle}>Doctors at this hospital</h2>
+              <span className={styles.docCount}>
+                {doctors.length} physician{doctors.length === 1 ? '' : 's'}
+              </span>
+            </div>
 
-          {doctors.length === 0 ? (
-            <EmptyState
-              icon={<Stethoscope size={20} aria-hidden="true" />}
-              title="No doctors onboarded here yet"
-              description="Try booking via guided symptom triage to match with the right specialist across partner hospitals."
-              action={<Button onClick={() => navigate('/book')}>Start AI Triage</Button>}
-            />
-          ) : (
-            <StaggerList className={styles.grid}>
-              {doctors.map((d) => (
-                <StaggerItem key={d.id} className={styles.docCard}>
-                  <div className={styles.docIdentity}>
-                    <DoctorPortrait
-                      id={d.id}
-                      avatarUrl={d.avatarUrl}
-                      fullName={d.fullName}
-                      size={44}
-                    />
-                    <div>
-                      <div className={styles.docName}>{d.fullName}</div>
-                      <div className={styles.docMeta}>
-                        {d.specialty} &middot; ★ {Number(d.rating).toFixed(1)} &middot; {d.openSlotCount} slots
+            {doctors.length === 0 ? (
+              <EmptyState
+                icon={<Stethoscope size={20} aria-hidden="true" />}
+                title="No doctors onboarded here yet"
+                description="Try booking via guided symptom triage to match with the right specialist across partner hospitals."
+                action={<Button variant="obsidian" onClick={() => navigate('/book')}>Start AI Triage</Button>}
+              />
+            ) : (
+              <StaggerList className={styles.list}>
+                {doctors.map((d) => (
+                  <StaggerItem key={d.id} className={styles.docRow}>
+                    <div className={styles.docIdentity}>
+                      <DoctorPortrait
+                        id={d.id}
+                        avatarUrl={d.avatarUrl}
+                        fullName={d.fullName}
+                        size={52}
+                      />
+                      <div>
+                        <div className={styles.docName}>{d.fullName}</div>
+                        <div className={styles.docMeta}>
+                          {d.specialty} &middot; ★ {Number(d.rating).toFixed(1)} &middot;{' '}
+                          <span className={styles.mono}>{d.openSlotCount} slots</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <Button size="sm" onClick={() => navigate('/book')}>
-                    Book via triage
-                  </Button>
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          )}
+                    <Button
+                      size="sm"
+                      variant="obsidian"
+                      onClick={() =>
+                        navigate(
+                          `/book?doctorId=${encodeURIComponent(d.id)}&specialty=${encodeURIComponent(d.specialty)}`,
+                        )
+                      }
+                    >
+                      <span>Start AI Triage</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </Button>
+                  </StaggerItem>
+                ))}
+              </StaggerList>
+            )}
+          </section>
         </>
       )}
     </EditorialPage>

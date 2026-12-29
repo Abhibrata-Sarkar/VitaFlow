@@ -197,7 +197,7 @@ export const MyAppointments: React.FC = () => {
           <h1 className={styles.title}>My Consultations</h1>
           <p className={styles.subtitle}>Track your upcoming, completed, and cancelled visits.</p>
         </div>
-        <Button onClick={() => navigate('/book')}>
+        <Button variant="obsidian" onClick={() => navigate('/book')}>
           <Calendar size={15} aria-hidden="true" />
           <span>Book New Consultation</span>
         </Button>
@@ -263,7 +263,7 @@ export const MyAppointments: React.FC = () => {
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <div className={styles.grid}>
+        <div className={styles.list}>
           <AnimatePresence>
             {filtered.map((appt) => {
               const details = getAppointmentStatusDetails(appt);
@@ -282,15 +282,15 @@ export const MyAppointments: React.FC = () => {
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  className={styles.card}
+                  className={styles.row}
                 >
-                  <div className={styles.cardHead}>
+                  <div className={styles.rowHead}>
                     <div className={styles.docIdentity}>
                       <DoctorPortrait
                         id={appt.doctorId}
                         avatarUrl={appt.doctorAvatarUrl}
                         name={appt.doctorName}
-                        size={44}
+                        size={48}
                       />
                       <div>
                         <h2 className={styles.docName}>{appt.doctorName ?? 'Attending physician'}</h2>
@@ -301,16 +301,17 @@ export const MyAppointments: React.FC = () => {
                       </div>
                     </div>
                     <div className={styles.badgesRow}>
-                      <UrgencyTag level={appt.urgency} />
-                      {!details.isPast && details.key !== 'CANCELLED' && qLabel && (
+                      {!details.isPast && details.key !== 'CANCELLED' && qLabel ? (
                         <Badge tone={isQueueActive ? 'accent' : 'neutral'} mono>
                           {qLabel}
                         </Badge>
+                      ) : (
+                        <UrgencyTag level={appt.urgency} compact />
                       )}
                       <Badge
                         tone={
                           details.key === 'COMPLETED' || details.key === 'LIVE_NOW'
-                            ? 'low'
+                            ? 'mint'
                             : details.key === 'EXPIRED'
                             ? 'high'
                             : 'neutral'
@@ -413,7 +414,7 @@ export const MyAppointments: React.FC = () => {
                     </p>
                   )}
 
-                  <div className={styles.cardActions}>
+                  <div className={styles.rowActions}>
                     {!details.isPast && details.key !== 'CANCELLED' && (
                       <Button
                         size="sm"
