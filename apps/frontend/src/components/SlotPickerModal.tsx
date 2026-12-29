@@ -223,7 +223,7 @@ export const SlotPickerModal: React.FC<Props> = ({
           Cancel
         </Button>
         <Button
-          variant="primary"
+          variant="obsidian"
           loading={submitting}
           disabled={!selectedSlotId}
           onClick={handleConfirm}

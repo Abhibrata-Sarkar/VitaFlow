@@ -40,7 +40,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       open={isOpen}
       onClose={onClose}
       maxWidth={440}
-      zIndex={120}
+      zIndex={110}
       ariaLabelledBy={`feedback-title-${messageId}`}
     >
       <div className={styles.feedbackModalBody}>
@@ -78,7 +78,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <Button variant="secondary" size="sm" onClick={onClose}>
               Skip
             </Button>
-            <Button type="submit" variant="primary" size="sm">
+            <Button type="submit" variant="obsidian" size="sm">
               Submit Feedback
             </Button>
           </div>

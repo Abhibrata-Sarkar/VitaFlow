@@ -43,21 +43,21 @@ export function formatCategoryLabel(cat?: string): string {
 export function getCategoryBadgeStyle(cat?: string): { bg: string; text: string; border: string } {
   switch (cat) {
     case 'BLOOD_REPORT':
-      return { bg: '#FEE2E2', text: '#B91C1C', border: 'rgba(185, 28, 28, 0.22)' };
+      return { bg: '#FEF2F2', text: '#B91C1C', border: 'rgba(185, 28, 28, 0.22)' };
     case 'MRI':
-      return { bg: '#F3F1EC', text: '#141918', border: '#D4D1C9' };
+      return { bg: '#F2F5F9', text: '#14171E', border: 'rgba(15, 23, 42, 0.14)' };
     case 'XRAY':
-      return { bg: '#EBF3F1', text: '#0F5C52', border: 'rgba(15, 92, 82, 0.22)' };
+      return { bg: '#EAF2F9', text: '#35546B', border: 'rgba(84, 124, 145, 0.26)' };
     case 'PRESCRIPTION':
     case 'PRIOR_PRESCRIPTION':
       return { bg: '#FEF3C7', text: '#B45309', border: 'rgba(180, 83, 9, 0.24)' };
     case 'LAB_REPORT':
-      return { bg: '#DCFCE7', text: '#15803D', border: 'rgba(21, 128, 61, 0.22)' };
+      return { bg: '#ECFDF5', text: '#047857', border: 'rgba(16, 185, 129, 0.24)' };
     case 'SYMPTOM_IMAGE':
-      return { bg: '#F5F3EE', text: '#5C6461', border: '#E7E5E0' };
+      return { bg: '#F4F7FA', text: '#475569', border: 'rgba(15, 23, 42, 0.10)' };
     case 'OTHER':
     default:
-      return { bg: '#F3F1EC', text: '#5C6461', border: '#E7E5E0' };
+      return { bg: '#F2F5F9', text: '#475569', border: 'rgba(15, 23, 42, 0.10)' };
   }
 }
 
@@ -105,7 +105,6 @@ export const MedicalDocumentPreviewModal: React.FC<MedicalDocumentPreviewModalPr
       open={Boolean(doc)}
       onClose={onClose}
       maxWidth={960}
-      zIndex={1000}
       ariaLabel={doc ? `Preview ${doc.fileName}` : 'Document preview'}
     >
       {doc && (

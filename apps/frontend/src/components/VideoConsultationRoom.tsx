@@ -43,7 +43,8 @@ import {
 } from '../hooks/consultation/rtcConfig';
 import { EditorialPage, ModalShell } from '../motion/primitives';
 import { CALM_SPRING } from '../motion/springs';
-import { Badge, Banner, Button, Card, Checkbox, Spinner, UrgencyTag } from '../ui';
+import { Badge, Banner, Button, Checkbox, Spinner, UrgencyTag } from '../ui';
+import { DoctorPortrait } from './DoctorPortrait';
 import type { ConsultationSession, ConsultationSignalMessage, User } from '../types';
 import styles from './VideoConsultationRoom.module.css';
 
@@ -457,23 +458,28 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
 
   if (error || !session) {
     return (
-      <EditorialPage className={styles.lightShell}>
-        <Card className={`${styles.stateCard} ${styles.stateCardCenter}`}>
+      <EditorialPage className={styles.lightSplit}>
+        <aside className={styles.lightRail}>
+          <span className={styles.railEyebrow}>VitaFlow · Telehealth</span>
           <span className={`${styles.stateIconCircle} ${styles.stateIconDanger}`}>
-            <AlertCircle size={28} aria-hidden="true" />
+            <AlertCircle size={26} aria-hidden="true" />
           </span>
           <h1 className={styles.stateTitle}>Cannot Join Room</h1>
+        </aside>
+        <div className={styles.lightStage}>
           <p className={styles.stateSubtitle}>{error || 'Unable to open video session.'}</p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              if (window.history.length > 1) navigate(-1);
-              else navigate(isDoctor ? '/doctor' : '/appointments');
-            }}
-          >
-            Go Back
-          </Button>
-        </Card>
+          <div className={styles.stateActionsStart}>
+            <Button
+              variant="obsidian"
+              onClick={() => {
+                if (window.history.length > 1) navigate(-1);
+                else navigate(isDoctor ? '/doctor' : '/appointments');
+              }}
+            >
+              Go Back
+            </Button>
+          </div>
+        </div>
       </EditorialPage>
     );
   }
@@ -481,86 +487,96 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
   // -15 min Waiting Room
   if (!session.canJoin && session.status !== 'COMPLETED') {
     return (
-      <EditorialPage className={styles.lightShell}>
-        <Card className={`${styles.stateCard} ${styles.stateCardCenter}`}>
-          <span className={styles.stateIconCircle}>
-            <Clock size={26} aria-hidden="true" />
-          </span>
+      <EditorialPage className={styles.lightSplit}>
+        <aside className={styles.lightRail}>
+          <span className={styles.railEyebrow}>VitaFlow · Waiting Room</span>
+          <DoctorPortrait
+            id={appointment?.doctorId}
+            avatarUrl={appointment?.doctorAvatarUrl}
+            name={session.doctorName}
+            size={72}
+          />
           <div>
-            <Badge tone="accent" mono>
-              {appointment?.status === 'BOOKED'
-                ? 'AWAITING CLINICIAN CONFIRMATION'
-                : 'SCHEDULED CONSULTATION'}
-            </Badge>
+            <h2 className={styles.railPeerName}>{session.doctorName}</h2>
+            <p className={styles.railPeerSub}>
+              {appointment?.doctorSpecialty || 'Specialist Consultation'}
+            </p>
           </div>
-          <h1 className={styles.stateTitle}>
-            {appointment?.status === 'BOOKED'
-              ? 'Waiting for Doctor Approval'
-              : 'Consultation Room Opens Soon'}
-          </h1>
-          <p className={styles.stateSubtitle}>{session.joinMessage}</p>
 
-          {countdownRemaining !== null && countdownRemaining > 0 && (
-            <div className={styles.countdownBox}>
-              <div className={styles.countdownLabel}>
-                <Clock size={14} aria-hidden="true" />
-                <span>Room unlocks in</span>
-              </div>
-              <div className={styles.countdownDigits}>{formatCountdown(countdownRemaining)}</div>
-              <div className={styles.countdownHint}>
-                <Radio size={13} aria-hidden="true" />
-                <span>
-                  {appointment?.status === 'BOOKED'
-                    ? 'Waiting for clinician confirmation · Chime alert ready'
-                    : 'Auto-opens 15 min before scheduled slot · Chime alert enabled'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          <div className={styles.metaBox}>
-            <div className={styles.metaRow}>
-              <span className={styles.metaKey}>Doctor</span>
-              <span className={styles.metaVal}>{session.doctorName}</span>
-            </div>
+          <div className={styles.railMetaList}>
             <div className={styles.metaRow}>
               <span className={styles.metaKey}>Patient</span>
               <span className={styles.metaVal}>{session.patientName}</span>
             </div>
             <div className={styles.metaRow}>
-              <span className={styles.metaKey}>Scheduled Slot</span>
+              <span className={styles.metaKey}>Scheduled</span>
               <span className={styles.metaVal}>
                 {session.slotAt ? new Date(session.slotAt).toLocaleString() : 'TBA'}
               </span>
             </div>
             <div className={styles.metaRow}>
-              <span className={styles.metaKey}>Encrypted Room ID</span>
+              <span className={styles.metaKey}>Room ID</span>
               <span className={`${styles.metaVal} ${styles.metaMono}`}>{session.roomId}</span>
             </div>
           </div>
+        </aside>
 
-          <div className={styles.stateActions}>
-            <Button variant="secondary" onClick={() => navigate(-1)}>
-              Back to Appointments
-            </Button>
-            {isDoctor && (
-              <Button variant="primary" onClick={handleStartConsultation}>
-                <Video size={15} aria-hidden="true" />
-                {appointment?.status === 'BOOKED'
-                  ? 'Confirm & Start Consultation'
-                  : 'Start Consultation Early'}
-              </Button>
+        <main className={styles.lightStage}>
+          <div className={styles.stageInner}>
+            <Badge tone="accent" mono>
+              {appointment?.status === 'BOOKED'
+                ? 'AWAITING CLINICIAN CONFIRMATION'
+                : 'SCHEDULED CONSULTATION'}
+            </Badge>
+
+            <h1 className={styles.stateTitle}>
+              {appointment?.status === 'BOOKED'
+                ? 'Waiting for Doctor Approval'
+                : 'Consultation Room Opens Soon'}
+            </h1>
+            <p className={styles.stateSubtitle}>{session.joinMessage}</p>
+
+            {countdownRemaining !== null && countdownRemaining > 0 && (
+              <div className={styles.countdownBox}>
+                <div className={styles.countdownLabel}>
+                  <Clock size={14} aria-hidden="true" />
+                  <span>Room unlocks in</span>
+                </div>
+                <div className={styles.countdownDigits}>{formatCountdown(countdownRemaining)}</div>
+                <div className={styles.countdownHint}>
+                  <Radio size={13} aria-hidden="true" />
+                  <span>
+                    {appointment?.status === 'BOOKED'
+                      ? 'Waiting for clinician confirmation · Chime alert ready'
+                      : 'Auto-opens 15 min before scheduled slot · Chime alert enabled'}
+                  </span>
+                </div>
+              </div>
             )}
-            <Button
-              variant="ghost"
-              onClick={() => playNotificationChime()}
-              title="Test audio chime"
-            >
-              <Bell size={14} aria-hidden="true" />
-              Test Chime
-            </Button>
+
+            <div className={styles.stateActionsStart}>
+              <Button variant="secondary" onClick={() => navigate(-1)}>
+                Back to Appointments
+              </Button>
+              {isDoctor && (
+                <Button variant="obsidian" onClick={handleStartConsultation}>
+                  <Video size={15} aria-hidden="true" />
+                  {appointment?.status === 'BOOKED'
+                    ? 'Confirm & Start Consultation'
+                    : 'Start Consultation Early'}
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                onClick={() => playNotificationChime()}
+                title="Test audio chime"
+              >
+                <Bell size={14} aria-hidden="true" />
+                Test Chime
+              </Button>
+            </div>
           </div>
-        </Card>
+        </main>
       </EditorialPage>
     );
   }
@@ -575,100 +591,116 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
     const obsText = hasLegacy ? rawObs.split(legacySep)[1] : rawObs;
 
     return (
-      <EditorialPage className={`${styles.lightShell} ${styles.lightShellWide}`}>
-        <div className={styles.backBtnRow}>
-          <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back
-          </Button>
-        </div>
+      <EditorialPage className={styles.lightSplit}>
+        <aside className={styles.lightRail}>
+          <div className={styles.backBtnRow}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+              <ArrowLeft size={15} aria-hidden="true" />
+              Back
+            </Button>
+          </div>
 
-        <Card className={styles.stateCard}>
-          <div className={styles.completedHead}>
-            <span className={styles.completedIcon}>
-              <CheckCircle2 size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <div className={styles.completedKicker}>Consultation concluded</div>
-              <h1 className={styles.completedTitle}>
-                Clinical visit summary &amp; instructions
-              </h1>
+          <DoctorPortrait
+            id={appointment?.doctorId}
+            avatarUrl={appointment?.doctorAvatarUrl}
+            name={session.doctorName}
+            size={68}
+          />
+          <div>
+            <span className={styles.completedKicker}>Consultation concluded</span>
+            <h2 className={styles.railPeerName}>{session.doctorName}</h2>
+            <p className={styles.railPeerSub}>
+              {appointment?.doctorSpecialty || 'General Medicine'}
+            </p>
+          </div>
+
+          <div className={styles.railMetaList}>
+            <div className={styles.metaRow}>
+              <span className={styles.metaKey}>Patient</span>
+              <span className={styles.metaVal}>{session.patientName}</span>
+            </div>
+            <div className={styles.metaRow}>
+              <span className={styles.metaKey}>Room Ref</span>
+              <span className={`${styles.metaVal} ${styles.metaMono}`}>{session.roomId}</span>
             </div>
           </div>
 
-          <div className={styles.completedMetaGrid}>
-            <div>
-              <strong>Doctor:</strong> {session.doctorName}
-            </div>
-            <div>
-              <strong>Patient:</strong> {session.patientName}
-            </div>
-            <div>
-              <strong>Room Ref:</strong>{' '}
-              <span className={styles.metaMono}>{session.roomId}</span>
-            </div>
-          </div>
-
-          <div className={styles.summaryStack}>
-            {commSummary && (
-              <div className={styles.summaryHighlight}>
-                <div className={`${styles.summaryLabel} ${styles.summaryLabelAccent}`}>
-                  Consultation summary
-                </div>
-                <div className={styles.summaryText}>{commSummary}</div>
-              </div>
-            )}
-
-            <div className={styles.summarySection}>
-              <div className={styles.summaryLabel}>1. Chief complaint &amp; reported concerns</div>
-              <div className={styles.summaryText}>
-                {session.summaryChiefComplaint ||
-                  appointment?.chiefComplaint ||
-                  'Reported medical concern.'}
-              </div>
-            </div>
-
-            <div className={styles.summarySection}>
-              <div className={styles.summaryLabel}>2. Clinical observations &amp; recorded vitals</div>
-              <div className={styles.summaryText}>
-                {obsText || 'No additional clinical observations recorded.'}
-              </div>
-            </div>
-
-            <div className={styles.summarySection}>
-              <div className={styles.summaryLabel}>3. Doctor&apos;s medical advice &amp; treatment plan</div>
-              <div className={styles.summaryText}>
-                {session.summaryDoctorAdvice || 'Follow medical guidance provided.'}
-              </div>
-            </div>
-
-            <div className={styles.summarySection}>
-              <div className={styles.summaryLabel}>4. Prescribed medications &amp; actions</div>
-              <div className={styles.summaryText}>
-                {session.summaryPrescribedActions ||
-                  'Digital prescription provided in patient portal.'}
-              </div>
-            </div>
-
-            <div className={`${styles.summarySection} ${styles.summarySectionAmber}`}>
-              <div className={`${styles.summaryLabel} ${styles.summaryLabelAmber}`}>
-                5. Follow-up instructions &amp; warning signs
-              </div>
-              <div className={styles.summaryText}>
-                {session.summaryFollowUp || 'Follow up with clinician if symptoms do not improve.'}
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.completedActions}>
-            <Button variant="primary" onClick={() => navigate('/prescriptions')}>
+          <div className={styles.railActions}>
+            <Button variant="obsidian" onClick={() => navigate('/prescriptions')}>
               View Prescriptions
             </Button>
             <Button variant="secondary" onClick={() => navigate('/appointments')}>
               My Appointments
             </Button>
           </div>
-        </Card>
+        </aside>
+
+        <main className={styles.lightStage}>
+          <div className={styles.stageInner}>
+            <div className={styles.completedHead}>
+              <span className={styles.completedIcon}>
+                <CheckCircle2 size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <div className={styles.completedKicker}>Post-visit clinical record</div>
+                <h1 className={styles.completedTitle}>
+                  Clinical visit summary &amp; instructions
+                </h1>
+              </div>
+            </div>
+
+            <div className={styles.summaryStack}>
+              {commSummary && (
+                <section className={styles.summaryHighlight}>
+                  <div className={`${styles.summaryLabel} ${styles.summaryLabelAccent}`}>
+                    Consultation summary
+                  </div>
+                  <div className={styles.summaryText}>{commSummary}</div>
+                </section>
+              )}
+
+              <section className={styles.summaryOpenRow}>
+                <div className={styles.summaryLabel}>1. Chief complaint &amp; reported concerns</div>
+                <div className={styles.summaryText}>
+                  {session.summaryChiefComplaint ||
+                    appointment?.chiefComplaint ||
+                    'Reported medical concern.'}
+                </div>
+              </section>
+
+              <section className={styles.summaryOpenRow}>
+                <div className={styles.summaryLabel}>2. Clinical observations &amp; recorded vitals</div>
+                <div className={styles.summaryText}>
+                  {obsText || 'No additional clinical observations recorded.'}
+                </div>
+              </section>
+
+              <section className={styles.summaryOpenRow}>
+                <div className={styles.summaryLabel}>3. Doctor&apos;s medical advice &amp; treatment plan</div>
+                <div className={styles.summaryText}>
+                  {session.summaryDoctorAdvice || 'Follow medical guidance provided.'}
+                </div>
+              </section>
+
+              <section className={styles.summaryOpenRow}>
+                <div className={styles.summaryLabel}>4. Prescribed medications &amp; actions</div>
+                <div className={styles.summaryText}>
+                  {session.summaryPrescribedActions ||
+                    'Digital prescription provided in patient portal.'}
+                </div>
+              </section>
+
+              <section className={`${styles.summaryOpenRow} ${styles.summarySectionAmber}`}>
+                <div className={`${styles.summaryLabel} ${styles.summaryLabelAmber}`}>
+                  5. Follow-up instructions &amp; warning signs
+                </div>
+                <div className={styles.summaryText}>
+                  {session.summaryFollowUp || 'Follow up with clinician if symptoms do not improve.'}
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
       </EditorialPage>
     );
   }
@@ -676,16 +708,43 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
   // Blocking Pre-Join DR-09 Consent Gate
   if (!hasConsented) {
     return (
-      <EditorialPage className={styles.lightShell}>
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="telehealth-consent-title"
-        >
-          <Card className={styles.stateCard}>
+      <EditorialPage className={styles.lightSplit}>
+        <aside className={styles.lightRail}>
+          <span className={styles.railEyebrow}>VitaFlow · DR-09 Consent</span>
+          <DoctorPortrait
+            id={appointment?.doctorId}
+            avatarUrl={appointment?.doctorAvatarUrl}
+            name={isDoctor ? peerDisplayName : session.doctorName}
+            size={72}
+          />
+          <div>
+            <h2 className={styles.railPeerName}>{peerDisplayName}</h2>
+            <p className={styles.railPeerSub}>
+              {appointment?.doctorSpecialty || 'Encrypted WebRTC Consultation'}
+            </p>
+          </div>
+          <div className={styles.railMetaList}>
+            <div className={styles.metaRow}>
+              <span className={styles.metaKey}>Room Ref</span>
+              <span className={`${styles.metaVal} ${styles.metaMono}`}>{session.roomId}</span>
+            </div>
+            <div className={styles.metaRow}>
+              <span className={styles.metaKey}>Encryption</span>
+              <span className={styles.metaVal}>End-to-End WebRTC</span>
+            </div>
+          </div>
+        </aside>
+
+        <main className={styles.lightStage}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="telehealth-consent-title"
+            className={styles.stageInner}
+          >
             <div className={styles.consentHead}>
               <span className={styles.consentIcon}>
-                <ShieldCheck size={24} aria-hidden="true" />
+                <ShieldCheck size={22} aria-hidden="true" />
               </span>
               <div>
                 <span className={styles.consentKicker}>Telehealth Privacy &amp; Consent</span>
@@ -743,13 +802,13 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               <Button variant="secondary" onClick={declineConsent}>
                 Decline &amp; Go Back
               </Button>
-              <Button variant="primary" disabled={!consentChecked} onClick={confirmConsent}>
+              <Button variant="obsidian" disabled={!consentChecked} onClick={confirmConsent}>
                 <CheckCircle2 size={16} aria-hidden="true" />
                 I Agree &amp; Join Consultation
               </Button>
             </div>
-          </Card>
-        </div>
+          </div>
+        </main>
       </EditorialPage>
     );
   }
@@ -918,7 +977,16 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
             {/* Overlay avatar when waiting / disconnected / peer camera off */}
             {(!rtc.hasRemoteStream || (rtc.peerIsVideoOff && !rtc.peerIsScreenSharing)) && (
               <div className={styles.remoteOverlayAvatar}>
-                <div className={styles.avatarCircle}>{peerDisplayName.charAt(0)}</div>
+                {!isDoctor ? (
+                  <DoctorPortrait
+                    id={appointment?.doctorId}
+                    avatarUrl={appointment?.doctorAvatarUrl}
+                    name={peerDisplayName}
+                    size={88}
+                  />
+                ) : (
+                  <div className={styles.avatarCircle}>{peerDisplayName.charAt(0)}</div>
+                )}
                 <div className={styles.avatarName}>{peerDisplayName}</div>
                 <div className={styles.avatarStatus}>
                   <span className={`${styles.statusDot} ${statusDotClass}`.trim()} aria-hidden="true" />
@@ -1640,7 +1708,7 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
           }
         }}
         maxWidth={600}
-        zIndex={120}
+        zIndex={110}
         ariaLabel="Conclude Consultation & Generate Summary"
       >
         <div className={styles.endModalBody}>

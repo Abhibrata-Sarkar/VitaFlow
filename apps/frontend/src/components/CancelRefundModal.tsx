@@ -248,7 +248,7 @@ export const CancelRefundModal: React.FC<CancelRefundModalProps> = ({
               </div>
             </div>
 
-            <Button variant="primary" fullWidth onClick={onClose}>
+            <Button variant="obsidian" fullWidth onClick={onClose}>
               Close &amp; Return
             </Button>
           </div>

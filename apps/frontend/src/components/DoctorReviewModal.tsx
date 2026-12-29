@@ -253,7 +253,7 @@ export const DoctorReviewModal: React.FC<DoctorReviewModalProps> = ({
                 <Button variant="secondary" onClick={onClose} disabled={submitting}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary" loading={submitting}>
+                <Button type="submit" variant="obsidian" loading={submitting}>
                   {submitting
                     ? 'Submitting…'
                     : existingReview

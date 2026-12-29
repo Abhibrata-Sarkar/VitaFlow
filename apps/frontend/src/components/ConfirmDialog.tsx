@@ -36,7 +36,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         if (!loading) onCancel();
       }}
       maxWidth={440}
-      zIndex={1300}
+      zIndex={110}
       role="alertdialog"
       ariaLabelledBy="confirm-dialog-title"
     >

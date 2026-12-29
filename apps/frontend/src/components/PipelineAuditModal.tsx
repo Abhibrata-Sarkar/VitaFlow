@@ -70,7 +70,6 @@ export const PipelineAuditModal: React.FC<PipelineAuditModalProps> = ({
     open={isOpen}
     onClose={onClose}
     maxWidth={740}
-    zIndex={1000}
     ariaLabel="Pipeline and Outbox Audit Inspector"
   >
     <div className={styles.header}>
@@ -198,7 +197,7 @@ export const PipelineAuditModal: React.FC<PipelineAuditModalProps> = ({
     </div>
 
     <div className={styles.footer}>
-      <Button variant="primary" size="sm" onClick={onClose}>
+      <Button variant="obsidian" size="sm" onClick={onClose}>
         Close Inspector
       </Button>
     </div>

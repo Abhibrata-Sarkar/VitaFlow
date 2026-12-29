@@ -113,7 +113,6 @@ Verified Telehealth Medical Summary
       open={true}
       onClose={onClose}
       maxWidth={720}
-      zIndex={1000}
       ariaLabel="Consultation Clinical Summary"
     >
       <div className={styles.header}>
@@ -252,7 +251,7 @@ Verified Telehealth Medical Summary
           </Button>
         </div>
 
-        <Button variant="primary" size="sm" onClick={onClose}>
+        <Button variant="obsidian" size="sm" onClick={onClose}>
           Close Summary
         </Button>
       </div>

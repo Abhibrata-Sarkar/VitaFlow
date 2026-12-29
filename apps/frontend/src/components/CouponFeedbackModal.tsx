@@ -49,7 +49,7 @@ const MicroConfetti: React.FC = () => {
     const width = (canvas.width = canvas.parentElement?.clientWidth || 460);
     const height = (canvas.height = canvas.parentElement?.clientHeight || 420);
 
-    const colors = ['#0F5C52', '#15803D', '#3E8A7E', '#B45309', '#D4D1C9'];
+    const colors = ['#14171E', '#547C91', '#10B981', '#94A3B8', '#DCE6F2'];
     const particles = Array.from({ length: 36 }).map(() => ({
       x: width * 0.5 + (Math.random() - 0.5) * 60,
       y: height * 0.25,
@@ -166,7 +166,7 @@ export const CouponFeedbackModal: React.FC<CouponFeedbackModalProps> = ({
               </div>
             </div>
 
-            <Button variant="primary" size="lg" fullWidth onClick={onClose}>
+            <Button variant="obsidian" size="lg" fullWidth onClick={onClose}>
               <span>Continue with Discount</span>
               <ArrowRight size={15} aria-hidden="true" />
             </Button>
