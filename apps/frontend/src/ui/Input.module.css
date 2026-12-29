@@ -1,0 +1,122 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.controlWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.input {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+}
+
+.textarea {
+  min-height: 104px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
+
+.hasLeft {
+  padding-left: 42px;
+}
+
+.hasRight {
+  padding-right: 44px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.input:hover:not(:disabled),
+.textarea:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring), var(--shadow-sm);
+}
+
+.input:disabled,
+.textarea:disabled {
+  background-color: var(--bg-subtle);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.hasError {
+  border-color: var(--urgency-high-ink);
+}
+
+.hasError:focus {
+  border-color: var(--urgency-high-ink);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+}
+
+.iconLeft {
+  position: absolute;
+  left: 15px;
+  display: flex;
+  align-items: center;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.iconRight {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.hint {
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.error {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--urgency-high-strong);
+}

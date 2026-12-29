@@ -1,0 +1,215 @@
+import React from 'react';
+import {
+  AlertCircle,
+  Calendar,
+  Download,
+  ExternalLink,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  HardDrive,
+  X,
+} from 'lucide-react';
+import type { Attachment } from '../types';
+import { ModalShell } from '../motion/primitives';
+import styles from './MedicalDocumentPreviewModal.module.css';
+
+interface MedicalDocumentPreviewModalProps {
+  document: Attachment | null;
+  onClose: () => void;
+}
+
+export function formatCategoryLabel(cat?: string): string {
+  switch (cat) {
+    case 'BLOOD_REPORT':
+      return 'Blood Report';
+    case 'MRI':
+      return 'MRI Scan';
+    case 'XRAY':
+      return 'X-Ray';
+    case 'PRESCRIPTION':
+    case 'PRIOR_PRESCRIPTION':
+      return 'Prescription';
+    case 'LAB_REPORT':
+      return 'Lab Report';
+    case 'SYMPTOM_IMAGE':
+      return 'Symptom Photo';
+    case 'OTHER':
+    default:
+      return 'Medical Document';
+  }
+}
+
+export function getCategoryBadgeStyle(cat?: string): { bg: string; text: string; border: string } {
+  switch (cat) {
+    case 'BLOOD_REPORT':
+      return { bg: '#FEE2E2', text: '#B91C1C', border: 'rgba(185, 28, 28, 0.22)' };
+    case 'MRI':
+      return { bg: '#F3F1EC', text: '#141918', border: '#D4D1C9' };
+    case 'XRAY':
+      return { bg: '#EBF3F1', text: '#0F5C52', border: 'rgba(15, 92, 82, 0.22)' };
+    case 'PRESCRIPTION':
+    case 'PRIOR_PRESCRIPTION':
+      return { bg: '#FEF3C7', text: '#B45309', border: 'rgba(180, 83, 9, 0.24)' };
+    case 'LAB_REPORT':
+      return { bg: '#DCFCE7', text: '#15803D', border: 'rgba(21, 128, 61, 0.22)' };
+    case 'SYMPTOM_IMAGE':
+      return { bg: '#F5F3EE', text: '#5C6461', border: '#E7E5E0' };
+    case 'OTHER':
+    default:
+      return { bg: '#F3F1EC', text: '#5C6461', border: '#E7E5E0' };
+  }
+}
+
+export function formatFileSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}
+
+export function formatDate(iso?: string): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export const MedicalDocumentPreviewModal: React.FC<MedicalDocumentPreviewModalProps> = ({
+  document: doc,
+  onClose,
+}) => {
+  const isPdf = Boolean(
+    doc &&
+      (doc.mimeType === 'application/pdf' ||
+        doc.fileName.toLowerCase().endsWith('.pdf') ||
+        doc.fileUrl.toLowerCase().includes('.pdf')),
+  );
+
+  const isImage = Boolean(
+    doc &&
+      (doc.mimeType?.startsWith('image/') ||
+        /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(doc.fileName) ||
+        /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(doc.fileUrl)),
+  );
+
+  const badge = getCategoryBadgeStyle(doc?.fileCategory);
+
+  return (
+    <ModalShell
+      open={Boolean(doc)}
+      onClose={onClose}
+      maxWidth={960}
+      zIndex={1000}
+      ariaLabel={doc ? `Preview ${doc.fileName}` : 'Document preview'}
+    >
+      {doc && (
+        <>
+          <div className={styles.header}>
+            <div className={styles.lead}>
+              <span className={styles.iconBox}>
+                {isPdf ? (
+                  <FileText size={20} aria-hidden="true" />
+                ) : isImage ? (
+                  <Eye size={20} aria-hidden="true" />
+                ) : (
+                  <FileSpreadsheet size={20} aria-hidden="true" />
+                )}
+              </span>
+              <div className={styles.titleWrap}>
+                <div className={styles.title} title={doc.fileName}>
+                  {doc.fileName}
+                </div>
+                <div className={styles.meta}>
+                  <span
+                    className={styles.catBadge}
+                    style={{
+                      backgroundColor: badge.bg,
+                      color: badge.text,
+                      borderColor: badge.border,
+                    }}
+                  >
+                    {formatCategoryLabel(doc.fileCategory)}
+                  </span>
+                  <span className={styles.metaItem}>
+                    <HardDrive size={12} aria-hidden="true" />
+                    {formatFileSize(doc.fileSizeBytes)}
+                  </span>
+                  <span className={styles.metaItem}>
+                    <Calendar size={12} aria-hidden="true" />
+                    {formatDate(doc.createdAt)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.actions}>
+              <a
+                href={doc.fileUrl}
+                download={doc.fileName}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.actionLink} ${styles.actionLinkPrimary}`}
+              >
+                <Download size={14} aria-hidden="true" />
+                <span>Download</span>
+              </a>
+              <a
+                href={doc.fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.actionLink}
+                title="Open in new window"
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>New Tab</span>
+              </a>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close preview"
+                className={styles.closeBtn}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className={`${styles.body} ${isPdf ? styles.bodyPdf : ''}`.trim()}>
+            {isPdf ? (
+              <iframe src={doc.fileUrl} title={doc.fileName} className={styles.iframe} />
+            ) : isImage ? (
+              <div className={styles.imageWrap}>
+                <img src={doc.fileUrl} alt={doc.fileName} className={styles.image} />
+              </div>
+            ) : (
+              <div className={styles.fallbackCard}>
+                <AlertCircle size={40} className={styles.fallbackIcon} aria-hidden="true" />
+                <h4 className={styles.fallbackTitle}>In-Browser Preview Not Available</h4>
+                <p className={styles.fallbackText}>
+                  This file format ({doc.mimeType || 'unknown'}) cannot be directly previewed
+                  inline. You can download it or open it in a new tab.
+                </p>
+                <a
+                  href={doc.fileUrl}
+                  download={doc.fileName}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.fallbackBtn}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Download File
+                </a>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </ModalShell>
+  );
+};

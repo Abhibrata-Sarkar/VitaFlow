@@ -1,0 +1,234 @@
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-16);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-6) var(--space-4) var(--space-12);
+  }
+}
+
+.backRow {
+  margin-bottom: var(--space-4);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 400;
+  color: var(--ink-primary);
+  line-height: 1.08;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: var(--text-base);
+  color: var(--ink-secondary);
+}
+
+.alertSlot {
+  margin-bottom: var(--space-4);
+}
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: var(--space-6) 0 var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sectionHeadingFirst {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.singleRow {
+  margin-bottom: 14px;
+}
+
+.saveRow {
+  margin-top: var(--space-6);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.complianceHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.complianceIcon {
+  color: var(--accent);
+}
+
+.complianceTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.complianceLead {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  margin-bottom: var(--space-5);
+}
+
+.complianceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .complianceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.complianceTile {
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.complianceTileDanger {
+  border-color: var(--urgency-high-border);
+  background-color: var(--urgency-high-bg);
+}
+
+.tileTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.tileTitleDanger {
+  color: var(--urgency-high-ink);
+}
+
+.tileText {
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.modalBody {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.modalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dangerCircle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--urgency-high-bg);
+  color: var(--urgency-high-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalClose {
+  background: transparent;
+  border: none;
+  color: var(--ink-secondary);
+  padding: 4px;
+  display: inline-flex;
+}
+
+.modalTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--urgency-high-ink);
+}
+
+.modalText {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.noticeList {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

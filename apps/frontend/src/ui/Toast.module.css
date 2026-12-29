@@ -1,0 +1,57 @@
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: var(--z-toast);
+  max-width: 360px;
+  width: calc(100vw - 48px);
+  background-color: var(--bg-obsidian);
+  color: var(--ink-on-obsidian);
+  border: 1px solid var(--border-obsidian-strong);
+  border-radius: var(--radius-lg);
+  padding: 15px 18px;
+  box-shadow: var(--shadow-obsidian);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  margin-bottom: 3px;
+  color: #ffffff;
+}
+
+.message {
+  font-size: var(--text-sm);
+  color: var(--ink-on-obsidian-muted);
+  line-height: 1.45;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--ink-on-obsidian-muted);
+  padding: 2px;
+  display: inline-flex;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.closeBtn:hover {
+  color: #ffffff;
+}

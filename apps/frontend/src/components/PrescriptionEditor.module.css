@@ -1,0 +1,315 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.closeBtn:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.centerLoad {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+
+.followUpRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.daysInput {
+  width: 92px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.daysInput:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.daysInput:disabled {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.followUpHint {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.sectionLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.medsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.medsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.medCard {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.medCardReadOnly {
+  background: var(--bg-tinted);
+  border-color: var(--border-accent);
+}
+
+.medGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1fr 0.9fr auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.cellLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.cellInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.cellInput:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.cellInput:disabled {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+}
+
+.removeMedBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--urgency-high-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.removeMedBtn:hover {
+  background: var(--urgency-high-bg);
+}
+
+.chipsWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.chipDivider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-default);
+  margin: 0 4px;
+}
+
+.timingChip {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.timingChip:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.timingChipMuted {
+  color: var(--ink-muted);
+}
+
+.timingChipActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-inverse);
+  font-weight: 600;
+}
+
+.timingChip:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.previewLine {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-accent);
+  background: var(--bg-tinted);
+  color: var(--accent);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.voidHistoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voidHistoryRow {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--urgency-high-border);
+  background: var(--urgency-high-bg);
+  color: var(--urgency-high-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.footer {
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.voidOverlay {
+  padding: var(--space-6);
+}
+
+.voidTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.voidText {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.voidActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 720px) {
+  .medGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   VitaFlow Design Tokens — "Candid Utility"
+   Fluid edge-to-edge layout, calm neutral canvas, refined hairline hierarchy.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Surfaces & Canvas --- */
+  --bg-canvas: #F6F8FB;                 /* Calm Ultra-Light Neutral Mist */
+  --bg-surface: #FFFFFF;                /* Pure Crisp White */
+  --bg-subtle: #EDF1F6;                 /* Soft Recessed Track / Inset */
+  --bg-hover: #F2F5FA;                  /* Subtle Hover Wash */
+  --bg-tinted: #DCF5F5;                 /* Soft Glacial Mint active surface */
+  --bg-mint-strong: #C2F0F0;            /* Saturated Glacial Mint hover */
+  --bg-ice: #CFE3FF;                    /* Icy Blue active date/slot pill */
+  --bg-ice-soft: #EBF3FF;               /* Soft Icy Blue highlight wash */
+  --bg-glass: rgba(255, 255, 255, 0.78);/* Frosted glass pill / dock */
+  --bg-glass-strong: rgba(255, 255, 255, 0.90);
+
+  /* --- Signature High-Contrast Modules (Matte Obsidian) --- */
+  --bg-obsidian: #14171E;               /* Deep Matte Charcoal */
+  --bg-obsidian-elevated: #1E222B;      /* Elevated Charcoal card/pill */
+  --bg-obsidian-hover: #262B36;
+  --border-obsidian: rgba(255, 255, 255, 0.09);
+  --border-obsidian-strong: rgba(255, 255, 255, 0.17);
+  --ink-on-obsidian: #F8FAFC;
+  --ink-on-obsidian-muted: #98A2B3;
+
+  /* --- Borders & Specular Highlights --- */
+  --border-default: rgba(15, 23, 42, 0.075);
+  --border-subtle: rgba(15, 23, 42, 0.045);
+  --border-strong: rgba(15, 23, 42, 0.13);
+  --border-highlight: rgba(255, 255, 255, 0.85);
+  --border-accent: rgba(37, 99, 235, 0.24);
+  --border-mint: rgba(15, 118, 110, 0.18);
+
+  /* --- Ink Hierarchy --- */
+  --ink-primary: #14171E;               /* Deep Matte Charcoal Ink */
+  --ink-secondary: #515A6B;             /* Cool Slate Secondary */
+  --ink-muted: #7C8798;                 /* Airy Caption Slate */
+  --ink-inverse: #F8FAFC;
+
+  /* --- Brand Accents (Cool Clinical Blue & Slate Steel) --- */
+  --accent: #2563EB;                    /* Clinical Blue CTA */
+  --accent-hover: #1D4ED8;
+  --accent-active: #1E40AF;
+  --accent-soft: #EBF3FF;               /* Soft Icy Blue */
+  --accent-soft-hover: #DCEAFF;
+  --accent-ink: #1D4ED8;
+  --accent-sky: #3B82F6;
+
+  --slate-steel: #547C91;               /* Tactile Slate Steel */
+  --slate-steel-dark: #426577;
+  --slate-steel-soft: #E6EFF4;
+
+  --mint-ink: #0F5E63;
+  --mint-bg: #DCF5F5;
+
+  /* --- Semantic Status & Urgency (always paired with text + icon) --- */
+  --status-online: #10B981;
+  --status-online-bg: #DCFCE7;
+  --status-online-ink: #047857;
+
+  --urgency-low-ink: #047857;
+  --urgency-low-bg: #DCFCE7;
+  --urgency-low-border: rgba(16, 185, 129, 0.24);
+
+  --urgency-mod-ink: #B45309;
+  --urgency-mod-bg: #FEF3C7;
+  --urgency-mod-border: rgba(245, 158, 11, 0.28);
+
+  --urgency-high-ink: #EF4444;
+  --urgency-high-strong: #DC2626;
+  --urgency-high-bg: #FEE2E2;
+  --urgency-high-border: rgba(239, 68, 68, 0.24);
+
+  --info-ink: #1D4ED8;
+  --info-bg: #EBF3FF;
+  --info-border: rgba(37, 99, 235, 0.20);
+
+  /* --- Studio Theater Mode (strictly scoped to live Video Call Room) --- */
+  --theater-bg: #0D1015;
+  --theater-surface: #14171E;
+  --theater-surface-elevated: #1E222B;
+  --theater-border: rgba(255, 255, 255, 0.10);
+  --theater-border-strong: rgba(255, 255, 255, 0.18);
+  --theater-ink: #F8FAFC;
+  --theater-ink-muted: #98A2B3;
+  --theater-dock: rgba(20, 23, 30, 0.84);
+
+  /* --- Typography --- */
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* --- Type Scale --- */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.625rem;    /* 26px */
+  --text-3xl: 2.125rem;    /* 34px */
+  --text-4xl: 2.75rem;     /* 44px */
+  --text-display: clamp(2.45rem, 4.3vw, 3.6rem);
+
+  /* --- Spacing (4px base grid) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* --- Fluid Edge-to-Edge Layout --- */
+  --page-gutter: clamp(20px, 3vw, 48px);
+  --max-width-shell: 100%;
+  --max-width-content: 100%;
+  --max-width-reading: 62ch;
+  --header-height: 78px;
+
+  /* --- Sculptural Bento Radii --- */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 9999px;
+
+  /* --- Soft Ambient Tactile Elevation --- */
+  --shadow-none: none;
+  --shadow-xs: 0 2px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.045), 0 1px 3px rgba(15, 23, 42, 0.025), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.055), 0 2px 6px rgba(15, 23, 42, 0.025), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.11), 0 6px 16px rgba(15, 23, 42, 0.045);
+  --shadow-obsidian: 0 20px 50px rgba(20, 23, 30, 0.24), 0 4px 14px rgba(20, 23, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-glass: 0 12px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  /* --- Focus Ring --- */
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.20);
+
+  /* --- Z-Index Scale --- */
+  --z-header: 40;
+  --z-banner: 45;
+  --z-chatbot-launcher: 50;
+  --z-chatbot: 55;
+  --z-dropdown: 60;
+  --z-drawer: 80;
+  --z-modal: 100;
+  --z-chatbot-expanded: 105;
+  --z-toast: 120;
+}

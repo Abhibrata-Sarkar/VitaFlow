@@ -1,0 +1,71 @@
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-highlight);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, box-shadow 200ms ease, background-color 160ms ease;
+}
+
+.subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-default);
+  box-shadow: none;
+}
+
+.tinted {
+  background-color: var(--accent-soft);
+  border-color: rgba(37, 99, 235, 0.14);
+  box-shadow: var(--shadow-sm);
+}
+
+.mint {
+  background-color: var(--bg-tinted);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--shadow-md);
+}
+
+.ice {
+  background-color: var(--bg-ice-soft);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-md);
+}
+
+.glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: var(--border-highlight);
+  box-shadow: var(--shadow-glass);
+}
+
+.obsidian {
+  background-color: var(--bg-obsidian);
+  border-color: var(--border-obsidian);
+  color: var(--ink-on-obsidian);
+  box-shadow: var(--shadow-obsidian);
+}
+
+.elevated {
+  box-shadow: var(--shadow-lg);
+}
+
+.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.padNone {
+  padding: 0;
+}
+
+.padSm {
+  padding: var(--space-4);
+}
+
+.padMd {
+  padding: var(--space-6);
+}
+
+.padLg {
+  padding: var(--space-8);
+}

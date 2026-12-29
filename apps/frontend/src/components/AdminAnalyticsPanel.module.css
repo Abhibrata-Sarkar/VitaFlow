@@ -1,0 +1,345 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.card {
+  padding: var(--space-6);
+}
+
+.exportHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.cardIcon {
+  color: var(--accent);
+}
+
+.cardSub {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.exportControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dateGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.nativeInput {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.nativeInput:focus {
+  border-color: var(--accent);
+}
+
+.exportError {
+  margin-top: var(--space-3);
+}
+
+.centerLoad {
+  padding: var(--space-16) var(--space-4);
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- Revenue Bar Chart ---- */
+.chartHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.chartSummary {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryStrong {
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+}
+
+.summaryAccent {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.summaryDanger {
+  font-family: var(--font-mono);
+  color: var(--urgency-high-ink);
+}
+
+.windowBtns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.barsStage {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 220px;
+  padding-top: 28px;
+}
+
+.barCol {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.tooltip {
+  position: absolute;
+  top: -12px;
+  z-index: 10;
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--ink-primary);
+  color: var(--ink-inverse);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+
+.barPair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 160px;
+}
+
+.barRev {
+  width: 20px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--accent);
+  transition: height 260ms ease, background-color 140ms ease;
+}
+
+.barRevActive {
+  background: var(--accent-hover);
+}
+
+.barRef {
+  width: 13px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--bg-subtle);
+  transition: height 260ms ease;
+}
+
+.barRefHasValue {
+  background: #d89b9b;
+}
+
+.barLabel {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.legendRow {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* ---- Two-column Lower Row ---- */
+.lowerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.specList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.specTop {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  margin-bottom: 5px;
+}
+
+.specName {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.specVal {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.specTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.specFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.specSub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.donutRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.donutNum {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+}
+
+.donutCap {
+  font-family: var(--font-body);
+  font-size: 10px;
+  fill: var(--ink-muted);
+}
+
+.metricStack {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metricRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.metricLabelWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.metricDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.metricRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metricCount {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.emptyInline {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 860px) {
+  .lowerGrid {
+    grid-template-columns: 1fr;
+  }
+}
