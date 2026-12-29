@@ -303,16 +303,6 @@ GitHub Actions (`.github/workflows/ci.yml`) validates the Backend, Frontend, and
 
 ---
 
-## Documentation
-
-Full documentation, architecture diagrams, and verification reports are maintained in [`docs/`](docs/README.md):
-
-- **Requirements & Planning:** [SRS (`docs/requirements.md`)](docs/requirements.md) · [Use Cases](docs/use-cases.md) · [User Stories](docs/user-stories.md) · [Sprint Details](docs/sprint-details.md)
-- **Architecture & Design:** [System Design](docs/system-design.md) · [Object Design](docs/object-design.md) · [Design Document](docs/design-document.md) · [UI/UX & Wireframes](docs/ui-ux/ui-ux-and-wireframes.md)
-- **Test & Quality Reports:** [Unit Testing](docs/testing/unit-test-report.md) · [White-Box Testing](docs/testing/white-box-test-report.md) · [Mutation Testing](docs/testing/mutation-test-report.md) · [System Testing](docs/testing/system-test-cases.md) · [GUI Testing](docs/testing/gui-test-cases.md) · [JMeter Load Report](docs/testing/jmeter-load-test-report.md) · [NFR Report](docs/testing/nfr-test-report.md)
-
----
-
 ## Engineering Conventions
 
 - **Database Migrations:** Versioned strictly with Flyway (`V1`–`V33` under `apps/backend/src/main/resources/db/migration/`). Never reuse an existing version number.
