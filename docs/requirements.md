@@ -1,20 +1,12 @@
-# Software Requirements Specification — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Version:** 1.2 · December 3, 2026  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
-
----
+# Software Requirements Specification — VitaFlow
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies the Functional Requirements (FR), Non-Functional Requirements (NFR), and Domain Rules (DR) for PulseCare — a web platform where patients book appointments, complete an AI-advisory pre-visit triage, consult doctors in person or via peer-to-peer WebRTC video, receive immutable digital prescriptions, and order medications through the integrated pharmacy.
+This document specifies the Functional Requirements (FR), Non-Functional Requirements (NFR), and Domain Rules (DR) for VitaFlow — a web platform where patients book appointments, complete an AI-advisory pre-visit triage, consult doctors in person or via peer-to-peer WebRTC video, receive immutable digital prescriptions, and order medications through the integrated pharmacy.
 
 ### 1.2 Scope
-PulseCare is an **advisory tool**, not a certified medical service. AI output is clinician-reviewed, and no treatment is prescribed by the system itself. The system covers:
+VitaFlow is an **advisory tool**, not a certified medical service. AI output is clinician-reviewed, and no treatment is prescribed by the system itself. The system covers:
 
 - Patient registration, profile, records vault, triage, booking, payment, and consultation
 - Doctor schedule/leave management, live waiting queue, early invitations, and prescription issuance
@@ -130,7 +122,7 @@ Each requirement is tagged **MoSCoW**:
 
 - Insurance claim processing & TPA adjudication
 - Multi-language UI (Hindi, Gujarati)
-- External eRx forwarding to pharmacies outside PulseCare
+- External eRx forwarding to pharmacies outside VitaFlow
 - National electronic health record integration (ABDM / NDHM)
 - Continuous remote vitals monitoring & diagnostic lab test ordering
 
