@@ -182,7 +182,6 @@ VitaFlow/
 │   └── chatbot/               # Standalone RAG Chatbot prototype & golden evaluation suite
 ├── docker/
 │   └── docker-compose.yml     # PostgreSQL, Redis, MinIO (optional), Backend, AI Service, Frontend
-├── docs/                      # SRS, use cases, sprint & system design diagrams, testing reports & API collections
 └── scripts/                   # Helper scripts (config sync)
 ```
 
