@@ -33,7 +33,8 @@ import type { Appointment, Attachment, Doctor, TriageAssessment, User } from '..
 import { paymentsApi, type NotificationAuditLog } from '../services/api';
 import { EditorialPage, ModalShell } from '../motion/primitives';
 import { CALM_SPRING } from '../motion/springs';
-import { Badge, Banner, Button, Card, UrgencyTag } from '../ui';
+import { Badge, Banner, Button, UrgencyTag } from '../ui';
+import storyCoastalImg from '../assets/story-coastal.jpg';
 import { DoctorPortrait } from './DoctorPortrait';
 import { PipelineAuditModal } from './PipelineAuditModal';
 import { CancelRefundModal } from './CancelRefundModal';
@@ -65,7 +66,7 @@ interface AppointmentConfirmedViewProps {
   onReset: () => void;
 }
 
-// Calm botanical celebration burst (honors prefers-reduced-motion)
+// Calm slate & mint celebration burst (honors prefers-reduced-motion)
 const ConfettiBurst: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -85,7 +86,7 @@ const ConfettiBurst: React.FC = () => {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const colors = ['#0F5C52', '#15803D', '#3E8A7E', '#B45309', '#D4D1C9', '#0B4941'];
+    const colors = ['#14171E', '#547C91', '#10B981', '#94A3B8', '#DCE6F2', '#0F766E'];
     const particles = Array.from({ length: 48 }).map(() => ({
       x: width * 0.5 + (Math.random() - 0.5) * 180,
       y: height * 0.18 + (Math.random() - 0.5) * 80,
@@ -95,7 +96,7 @@ const ConfettiBurst: React.FC = () => {
       color: colors[Math.floor(Math.random() * colors.length)],
       rotation: Math.random() * 360,
       vRot: (Math.random() - 0.5) * 8,
-      opacity: 0.9,
+      opacity: 0.85,
     }));
 
     const startTime = Date.now();
@@ -113,7 +114,7 @@ const ConfettiBurst: React.FC = () => {
         p.vx *= 0.985;
         p.rotation += p.vRot;
         if (elapsed > 1800) {
-          p.opacity = Math.max(0, 0.9 * (1 - (elapsed - 1800) / 1400));
+          p.opacity = Math.max(0, 0.85 * (1 - (elapsed - 1800) / 1400));
         }
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -214,7 +215,12 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
             <p className={styles.modalSub}>Verify your hardware before your teleconsultation</p>
           </div>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close device check" className={styles.modalClose}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close device check"
+          className={styles.modalClose}
+        >
           <X size={18} aria-hidden="true" />
         </button>
       </div>
@@ -261,7 +267,7 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
           </>
         )}
 
-        <Button variant="primary" fullWidth onClick={onClose}>
+        <Button variant="obsidian" fullWidth onClick={onClose}>
           <Check size={16} aria-hidden="true" />
           Everything Looks &amp; Sounds Great
         </Button>
@@ -380,6 +386,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [refundResult, setRefundResult] = useState<unknown>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const fetchAuditLogs = () => {
     const targetOrderId = paymentInfo?.orderId || confirmed.id;
@@ -454,62 +461,77 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
         }}
       />
 
-      {/* ==================== HERO ==================== */}
-      <header className={styles.hero}>
-        <motion.div
-          className={styles.medallionWrap}
-          initial={{ scale: 0.84, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={CALM_SPRING}
-        >
-          <span className={styles.medallionRing} aria-hidden="true" />
-          <span className={styles.medallion}>
-            <CheckCheck size={34} strokeWidth={2.2} aria-hidden="true" />
-          </span>
-        </motion.div>
+      {/* ==================== EDGE-TO-EDGE ATMOSPHERIC CONFIRMATION BANNER ==================== */}
+      <header className={styles.heroBanner}>
+        {!heroImgFailed && (
+          <img
+            src={storyCoastalImg}
+            alt=""
+            className={styles.heroImg}
+            aria-hidden="true"
+            onError={() => setHeroImgFailed(true)}
+          />
+        )}
+        <div className={styles.heroScrim} aria-hidden="true" />
 
-        <Badge tone="accent" icon={<ShieldCheck size={13} aria-hidden="true" />}>
-          Booking confirmed
-        </Badge>
+        <div className={styles.heroInner}>
+          <div className={styles.heroLeft}>
+            <motion.span
+              className={styles.medallion}
+              initial={{ scale: 0.86, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={CALM_SPRING}
+              aria-hidden="true"
+            >
+              <CheckCheck size={28} strokeWidth={2.2} />
+            </motion.span>
 
-        <h1 className={styles.heroTitle}>
-          You&apos;re All Set, {currentUser?.fullName?.split(' ')[0] || 'Patient'}!
-        </h1>
-        <p className={styles.heroSubtitle}>
-          Your consultation with <strong>{docName}</strong> is secured. Your clinical intake,
-          payment verification, and triage summary are synced with the care team.
-        </p>
+            <div className={styles.heroText}>
+              <span className={styles.heroEyebrow}>
+                <ShieldCheck size={13} aria-hidden="true" />
+                Booking confirmed · {invoiceId}
+              </span>
+              <h1 className={styles.heroTitle}>
+                You&apos;re All Set, {currentUser?.fullName?.split(' ')[0] || 'Patient'}!
+              </h1>
+              <p className={styles.heroSubtitle}>
+                Your consultation with <strong>{docName}</strong> is secured. Intake notes,
+                payment verification, and triage summary are synced with the care team.
+              </p>
+            </div>
+          </div>
 
-        <div className={styles.badgeRow}>
-          <Badge tone="low" mono icon={<ShieldCheck size={13} aria-hidden="true" />}>
-            {isFree
-              ? '100% Free Consultation Verified'
-              : `Razorpay Verified (₹${amountRupees} Paid)`}
-          </Badge>
-          <Badge tone="accent" mono icon={<Zap size={13} aria-hidden="true" />}>
-            Kafka Event Streamed
-          </Badge>
-          <Badge tone="neutral" mono icon={<Lock size={12} aria-hidden="true" />}>
-            HIPAA 256-Bit Encrypted
-          </Badge>
+          <div className={styles.heroPills}>
+            <span className={styles.heroPill}>
+              <ShieldCheck size={13} aria-hidden="true" />
+              {isFree
+                ? '100% Free Consultation Verified'
+                : `Razorpay Verified (₹${amountRupees} Paid)`}
+            </span>
+            <span className={styles.heroPill}>
+              <Lock size={12} aria-hidden="true" />
+              HIPAA 256-Bit Encrypted
+            </span>
+          </div>
         </div>
       </header>
 
-      {/* ==================== MAIN TWO-COLUMN LAYOUT ==================== */}
-      <div className={styles.grid}>
-        {/* -------- LEFT COLUMN: Clinical Pass, Mode & Checklist -------- */}
-        <div className={styles.column}>
-          <Card className={styles.cardPad}>
+      {/* ==================== OPEN 2-COLUMN EDITORIAL RECEIPT ==================== */}
+      <div className={styles.receiptGrid}>
+        {/* -------- LEFT COLUMN: Visit Details, Mode & Preparation -------- */}
+        <div className={styles.leftCol}>
+          <section className={styles.sectionBlock}>
+            <span className={styles.monoEyebrow}>Attending specialist</span>
             <div className={styles.doctorHead}>
               <div className={styles.avatarWrap}>
                 <DoctorPortrait
                   id={confirmed.doctorId || selectedDoctor?.id}
                   avatarUrl={avatarUrl}
                   name={docName}
-                  size={64}
+                  size={68}
                 />
                 <span className={styles.verifiedDot} title="Verified Specialist Consultant">
-                  <Check size={12} strokeWidth={3} aria-hidden="true" />
+                  <Check size={11} strokeWidth={3} aria-hidden="true" />
                 </span>
               </div>
               <div className={styles.doctorMeta}>
@@ -528,18 +550,13 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               </div>
             </div>
 
-            <div className={styles.slotBox}>
-              <div className={styles.slotBoxLeft}>
-                <span className={styles.slotIcon}>
-                  <Calendar size={18} aria-hidden="true" />
-                </span>
-                <div>
-                  <div className={styles.slotDay}>{dateDetails.dayName}</div>
-                  <div className={styles.slotDate}>{dateDetails.dateStr}</div>
-                  <div className={styles.slotTime}>
-                    <Clock size={12} aria-hidden="true" />
-                    <span>{dateDetails.timeStr} IST · 30 min duration</span>
-                  </div>
+            <div className={styles.slotStrip}>
+              <div>
+                <div className={styles.slotDay}>{dateDetails.dayName}</div>
+                <div className={styles.slotDate}>{dateDetails.dateStr}</div>
+                <div className={styles.slotTime}>
+                  <Clock size={12} aria-hidden="true" />
+                  <span>{dateDetails.timeStr} IST · 30 min duration</span>
                 </div>
               </div>
               <UrgencyTag level={confirmed.urgency || 'ROUTINE'} />
@@ -564,14 +581,14 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                 Apple / Outlook (.ics)
               </Button>
             </div>
-          </Card>
+          </section>
 
-          <Card className={styles.cardPad}>
+          <section className={styles.sectionBlock}>
             {confirmed.consultationType === 'VIDEO' ? (
               <>
                 <div className={styles.sectionHead}>
                   <span className={styles.sectionIcon}>
-                    <Video size={18} aria-hidden="true" />
+                    <Video size={17} aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className={styles.sectionTitle}>Encrypted Video Telehealth Room</h3>
@@ -604,18 +621,13 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
 
                 <div className={styles.modeActions}>
                   <Button
-                    variant="primary"
-                    fullWidth
+                    variant="obsidian"
                     onClick={() => navigate(`/consultation/${confirmed.id}`)}
                   >
-                    <Video size={16} aria-hidden="true" />
+                    <Video size={15} aria-hidden="true" />
                     Open Video Consultation Room
                   </Button>
-                  <Button
-                    variant="secondary"
-                    fullWidth
-                    onClick={() => setTestModalOpen(true)}
-                  >
+                  <Button variant="secondary" onClick={() => setTestModalOpen(true)}>
                     <Camera size={15} aria-hidden="true" />
                     Test Camera &amp; Microphone Pre-Flight
                   </Button>
@@ -625,7 +637,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               <>
                 <div className={styles.sectionHead}>
                   <span className={styles.sectionIcon}>
-                    <MapPin size={18} aria-hidden="true" />
+                    <MapPin size={17} aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className={styles.sectionTitle}>In-Person Clinic Visit</h3>
@@ -639,192 +651,187 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.calendarLink}
-                  style={{ width: '100%' }}
                 >
                   <ExternalLink size={14} aria-hidden="true" />
                   Get Directions in Google Maps
                 </a>
               </>
             )}
-          </Card>
+          </section>
 
-          <Card className={styles.cardPad}>
+          <section className={styles.sectionBlock}>
             <h3 className={styles.checklistTitle}>
-              <Stethoscope size={16} aria-hidden="true" />
+              <Stethoscope size={15} aria-hidden="true" />
               Pre-Consultation Preparation Guide
             </h3>
-            <div className={styles.checklist}>
-              <div className={styles.checklistItem}>
+            <ul className={styles.checklist}>
+              <li className={styles.checklistItem}>
                 <CheckCircle2 size={15} className={styles.checklistIcon} aria-hidden="true" />
-                <div>
+                <span>
                   <strong>Intake Triage Synced:</strong> Your symptoms and pain rating (
                   {assessment?.painLevel ?? 4}/10) are attached to {docName}&apos;s clinical chart.
-                </div>
-              </div>
-              <div className={styles.checklistItem}>
+                </span>
+              </li>
+              <li className={styles.checklistItem}>
                 <CheckCircle2 size={15} className={styles.checklistIcon} aria-hidden="true" />
-                <div>
+                <span>
                   <strong>Diagnostic Files:</strong>{' '}
                   {uploadedAttachments.length > 0
                     ? `${uploadedAttachments.length} document(s) uploaded and available for consultation.`
                     : 'No previous reports uploaded. You may upload them anytime before your slot.'}
-                </div>
-              </div>
-              <div className={styles.checklistItem}>
+                </span>
+              </li>
+              <li className={styles.checklistItem}>
                 <CheckCircle2 size={15} className={styles.checklistIcon} aria-hidden="true" />
-                <div>
+                <span>
                   <strong>Early Check-In:</strong> Please connect 5 minutes early. The waiting room
                   unlocks 15 minutes before the scheduled time.
-                </div>
-              </div>
-            </div>
-          </Card>
+                </span>
+              </li>
+            </ul>
+          </section>
         </div>
 
-        {/* -------- RIGHT COLUMN: Tax Invoice & Delivery Tracker -------- */}
-        <div className={styles.column}>
-          <Card className={styles.receiptCard}>
-            <div className={styles.receiptRibbon}>
+        {/* -------- RIGHT COLUMN: Official Medical Receipt & Delivery Tracker -------- */}
+        <div className={styles.rightCol}>
+          <section className={styles.sectionBlock}>
+            <div className={styles.receiptHeadRow}>
               <div>
-                <div className={styles.receiptBrand}>VitaFlow Health System</div>
-                <div className={styles.receiptTitle}>Official Medical Receipt</div>
+                <span className={styles.monoEyebrow}>VitaFlow Health System</span>
+                <h2 className={styles.receiptTitle}>Official Medical Receipt</h2>
               </div>
               <div className={styles.receiptNoBox}>
-                <div className={styles.receiptNoLabel}>Receipt No</div>
-                <div className={styles.receiptNo}>{invoiceId}</div>
+                <span className={styles.monoEyebrow}>Receipt No</span>
+                <span className={styles.receiptNo}>{invoiceId}</span>
               </div>
             </div>
 
-            <div className={styles.receiptBody}>
-              <div className={styles.receiptMetaRow}>
-                <span>
-                  <strong>Patient:</strong> {currentUser?.fullName || 'VitaFlow Patient'}
-                </span>
-                <span>
-                  <strong>Date:</strong>{' '}
-                  {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                </span>
+            <div className={styles.receiptMetaRow}>
+              <span>
+                <strong>Patient:</strong> {currentUser?.fullName || 'VitaFlow Patient'}
+              </span>
+              <span>
+                <strong>Date:</strong>{' '}
+                {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}
+              </span>
+            </div>
+
+            <div className={styles.lineItems}>
+              <div className={styles.lineItem}>
+                <span>Specialist Consultation ({specialty})</span>
+                <span className={styles.lineValueStrong}>₹500.00</span>
               </div>
 
-              <div className={styles.lineItems}>
-                <div className={`${styles.lineItem} ${styles.lineItemPrimary}`}>
-                  <span>Specialist Consultation ({specialty})</span>
-                  <span className={styles.lineValueStrong}>₹500.00</span>
-                </div>
-
-                {appliedCoupon && (
-                  <div className={`${styles.lineItem} ${styles.lineItemCoupon}`}>
-                    <span>
-                      Discount Coupon ({appliedCoupon.code} · {appliedCoupon.discountLabel})
-                    </span>
-                    <span className={styles.lineValueStrong} style={{ color: 'inherit' }}>
-                      -₹{appliedCoupon.discountRupees.toFixed(2)}
-                    </span>
-                  </div>
-                )}
-
-                <div className={styles.lineItem}>
-                  <span>Triage Intake &amp; Advisory Routing</span>
-                  <span className={styles.lineValueAccent}>Included</span>
-                </div>
-
-                <div className={styles.lineItem}>
-                  <span>Telehealth Video &amp; Encrypted Platform</span>
+              {appliedCoupon && (
+                <div className={`${styles.lineItem} ${styles.lineItemCoupon}`}>
                   <span>
-                    <span className={styles.strike}>₹150.00</span>
-                    <strong className={styles.lineValueAccent}>FREE</strong>
+                    Discount Coupon ({appliedCoupon.code} · {appliedCoupon.discountLabel})
                   </span>
-                </div>
-
-                <div className={styles.lineItem}>
-                  <span>OpenPDF Archival &amp; Tax Receipt</span>
-                  <span className={styles.lineValueAccent}>Included</span>
-                </div>
-
-                <div className={styles.lineItem}>
-                  <span>GST (Healthcare Exemption Under Sec 66D)</span>
-                  <span className={styles.lineValueStrong} style={{ fontWeight: 500 }}>
-                    ₹0.00
+                  <span className={styles.lineValueStrong}>
+                    -₹{appliedCoupon.discountRupees.toFixed(2)}
                   </span>
-                </div>
-
-                <div className={styles.receiptTotalRow}>
-                  <div>
-                    <div className={styles.receiptTotalLabel}>Total Amount Paid</div>
-                    <div className={styles.receiptTotalSub}>
-                      {isFree ? '100% Free Consultation' : 'Paid via Razorpay Gateway'}
-                    </div>
-                  </div>
-                  <span className={styles.receiptTotalAmount}>₹{amountRupees}</span>
-                </div>
-              </div>
-
-              {paymentInfo && (
-                <div className={styles.auditTrail}>
-                  <div className={styles.auditTrailRow}>
-                    <span>Payment Reference</span>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(paymentInfo.paymentId, 'payment')}
-                      className={styles.auditCopyBtn}
-                    >
-                      <code>{paymentInfo.paymentId}</code>
-                      {copiedKey === 'payment' ? (
-                        <Check size={11} aria-hidden="true" />
-                      ) : (
-                        <Copy size={11} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  <div className={styles.auditTrailRow}>
-                    <span>Razorpay Order ID</span>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(paymentInfo.orderId, 'order')}
-                      className={styles.auditCopyBtn}
-                    >
-                      <code>{paymentInfo.orderId}</code>
-                      {copiedKey === 'order' ? (
-                        <Check size={11} aria-hidden="true" />
-                      ) : (
-                        <Copy size={11} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
                 </div>
               )}
 
-              <div className={styles.receiptActions}>
-                {paymentInfo?.pdfUrl && (
-                  <a
-                    href={paymentInfo.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.pdfLinkBtn}
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    Download Official Invoice (PDF)
-                  </a>
-                )}
-                <Button variant="secondary" onClick={() => window.print()}>
-                  <Printer size={15} aria-hidden="true" />
-                  Print
-                </Button>
-                <Button
-                  variant={refundResult ? 'soft' : 'dangerSoft'}
-                  onClick={() => setCancelModalOpen(true)}
-                >
-                  <RotateCcw size={14} aria-hidden="true" />
-                  {refundResult ? 'View Refund Receipt' : 'Cancel & Test Refund'}
-                </Button>
+              <div className={styles.lineItem}>
+                <span>Triage Intake &amp; Advisory Routing</span>
+                <span className={styles.lineValueAccent}>Included</span>
+              </div>
+
+              <div className={styles.lineItem}>
+                <span>Telehealth Video &amp; Encrypted Platform</span>
+                <span>
+                  <span className={styles.strike}>₹150.00</span>
+                  <strong className={styles.lineValueAccent}>FREE</strong>
+                </span>
+              </div>
+
+              <div className={styles.lineItem}>
+                <span>OpenPDF Archival &amp; Tax Receipt</span>
+                <span className={styles.lineValueAccent}>Included</span>
+              </div>
+
+              <div className={styles.lineItem}>
+                <span>GST (Healthcare Exemption Under Sec 66D)</span>
+                <span className={styles.monoMuted}>₹0.00</span>
+              </div>
+
+              <div className={styles.receiptTotalRow}>
+                <div>
+                  <div className={styles.receiptTotalLabel}>Total Amount Paid</div>
+                  <div className={styles.receiptTotalSub}>
+                    {isFree ? '100% Free Consultation' : 'Paid via Razorpay Gateway'}
+                  </div>
+                </div>
+                <span className={styles.receiptTotalAmount}>₹{amountRupees}</span>
               </div>
             </div>
-          </Card>
 
-          <Card className={styles.cardPad}>
+            {paymentInfo && (
+              <div className={styles.auditTrail}>
+                <div className={styles.auditTrailRow}>
+                  <span>Payment Reference</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(paymentInfo.paymentId, 'payment')}
+                    className={styles.auditCopyBtn}
+                  >
+                    <code>{paymentInfo.paymentId}</code>
+                    {copiedKey === 'payment' ? (
+                      <Check size={11} aria-hidden="true" />
+                    ) : (
+                      <Copy size={11} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                <div className={styles.auditTrailRow}>
+                  <span>Razorpay Order ID</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(paymentInfo.orderId, 'order')}
+                    className={styles.auditCopyBtn}
+                  >
+                    <code>{paymentInfo.orderId}</code>
+                    {copiedKey === 'order' ? (
+                      <Check size={11} aria-hidden="true" />
+                    ) : (
+                      <Copy size={11} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className={styles.receiptActions}>
+              {paymentInfo?.pdfUrl && (
+                <a
+                  href={paymentInfo.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.pdfLinkBtn}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Download Official Invoice (PDF)
+                </a>
+              )}
+              <Button variant="secondary" onClick={() => window.print()}>
+                <Printer size={15} aria-hidden="true" />
+                Print
+              </Button>
+              <Button
+                variant={refundResult ? 'soft' : 'dangerSoft'}
+                onClick={() => setCancelModalOpen(true)}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                {refundResult ? 'View Refund Receipt' : 'Cancel & Test Refund'}
+              </Button>
+            </div>
+          </section>
+
+          <section className={styles.sectionBlock}>
             <div className={styles.sectionHead}>
               <span className={styles.sectionIcon}>
-                <Zap size={17} aria-hidden="true" />
+                <Zap size={16} aria-hidden="true" />
               </span>
               <div>
                 <h3 className={styles.sectionTitle}>Multi-Channel Real-Time Delivery Tracker</h3>
@@ -833,7 +840,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
             </div>
 
             <div className={styles.trackerList}>
-              <div className={`${styles.trackerRow} ${styles.trackerRowLow}`}>
+              <div className={styles.trackerRow}>
                 <div className={styles.trackerInfo}>
                   <Mail size={15} aria-hidden="true" />
                   <div>
@@ -845,20 +852,14 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`${styles.trackerStatus} ${
-                    emailLog?.status === 'FAILED'
-                      ? styles.trackerStatusHigh
-                      : styles.trackerStatusLow
-                  }`.trim()}
-                >
+                <Badge tone={emailLog?.status === 'FAILED' ? 'high' : 'mint'}>
                   {emailLog?.status === 'DISPATCHED'
                     ? 'Dispatched'
                     : emailLog?.status || 'Delivered'}
-                </span>
+                </Badge>
               </div>
 
-              <div className={`${styles.trackerRow} ${styles.trackerRowLow}`}>
+              <div className={styles.trackerRow}>
                 <div className={styles.trackerInfo}>
                   <Phone size={15} aria-hidden="true" />
                   <div>
@@ -871,21 +872,15 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`${styles.trackerStatus} ${
-                    whatsAppLog?.status === 'FAILED'
-                      ? styles.trackerStatusHigh
-                      : styles.trackerStatusLow
-                  }`.trim()}
-                >
+                <Badge tone={whatsAppLog?.status === 'FAILED' ? 'high' : 'mint'}>
                   {whatsAppLog?.status === 'DELIVERED'
                     ? 'Delivered'
                     : whatsAppLog?.status || 'Dispatched'}
-                </span>
+                </Badge>
               </div>
 
               {smsLog && (
-                <div className={`${styles.trackerRow} ${styles.trackerRowAccent}`}>
+                <div className={styles.trackerRow}>
                   <div className={styles.trackerInfo}>
                     <Phone size={15} aria-hidden="true" />
                     <div>
@@ -897,19 +892,13 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       </div>
                     </div>
                   </div>
-                  <span
-                    className={`${styles.trackerStatus} ${
-                      smsLog.status === 'FAILED'
-                        ? styles.trackerStatusHigh
-                        : styles.trackerStatusAccent
-                    }`.trim()}
-                  >
+                  <Badge tone={smsLog.status === 'FAILED' ? 'high' : 'accent'}>
                     {smsLog.status === 'DELIVERED' ? 'Delivered' : smsLog.status}
-                  </span>
+                  </Badge>
                 </div>
               )}
 
-              <div className={`${styles.trackerRow} ${styles.trackerRowAccent}`}>
+              <div className={styles.trackerRow}>
                 <div className={styles.trackerInfo}>
                   <Zap size={15} aria-hidden="true" />
                   <div>
@@ -922,13 +911,13 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </div>
                   </div>
                 </div>
-                <span className={`${styles.trackerStatus} ${styles.trackerStatusAccent}`}>
+                <Badge tone="accent">
                   {kafkaLog?.status === 'QUEUED' ? 'Queued' : 'Streamed'}
-                </span>
+                </Badge>
               </div>
 
               {dlqLog && (
-                <div className={`${styles.trackerRow} ${styles.trackerRowHigh}`}>
+                <div className={styles.trackerRow}>
                   <div className={styles.trackerInfo}>
                     <AlertTriangle size={15} aria-hidden="true" />
                     <div>
@@ -936,9 +925,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       <div className={styles.trackerSub}>{dlqLog.details}</div>
                     </div>
                   </div>
-                  <span className={`${styles.trackerStatus} ${styles.trackerStatusHigh}`}>
-                    DLQ Quarantined
-                  </span>
+                  <Badge tone="high">DLQ Quarantined</Badge>
                 </div>
               )}
             </div>
@@ -952,13 +939,13 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               <ShieldCheck size={15} aria-hidden="true" />
               Inspect Kafka Outbox &amp; Pipeline Audit ({auditLogs.length} events recorded)
             </Button>
-          </Card>
+          </section>
         </div>
       </div>
 
-      {/* ==================== BOTTOM NAVIGATION ==================== */}
+      {/* ==================== BOTTOM POST-BOOKING BAND ==================== */}
       <nav className={styles.bottomNav} aria-label="Post-booking actions">
-        <Button variant="primary" size="lg" onClick={() => navigate('/patient')}>
+        <Button variant="obsidian" size="lg" onClick={() => navigate('/patient')}>
           Back to Patient Dashboard
           <ArrowRight size={16} aria-hidden="true" />
         </Button>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Database, EyeOff, FileCheck2, Lock, ShieldCheck } from 'lucide-react';
 import { EditorialPage, StaggerItem, StaggerList } from '../motion/primitives';
-import { Card } from '../ui';
 import styles from './SafetyDisclaimer.module.css';
 
 const PRINCIPLES = [
@@ -37,8 +36,8 @@ const PRINCIPLES = [
 
 export const SafetyDisclaimer: React.FC = () => {
   return (
-    <EditorialPage className={styles.wrapper}>
-      <header className={styles.header}>
+    <EditorialPage className={styles.page}>
+      <header className={styles.headerBand}>
         <span className={styles.kickerBadge}>
           <ShieldCheck size={13} aria-hidden="true" />
           Compliance &amp; Safety Gates
@@ -50,21 +49,19 @@ export const SafetyDisclaimer: React.FC = () => {
         </p>
       </header>
 
-      <StaggerList className={styles.grid}>
+      <StaggerList className={styles.archGrid}>
         {PRINCIPLES.map((item) => {
           const Icon = item.icon;
           return (
-            <StaggerItem key={item.code}>
-              <Card className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={`${styles.iconBox} ${item.toneClass}`.trim()}>
-                    <Icon size={19} aria-hidden="true" />
-                  </span>
-                  <span className={styles.codeTag}>{item.code}</span>
-                </div>
-                <h2 className={styles.cardTitle}>{item.title}</h2>
-                <p className={styles.cardBody}>{item.body}</p>
-              </Card>
+            <StaggerItem key={item.code} className={styles.cell}>
+              <div className={styles.cellTop}>
+                <span className={`${styles.iconCircle} ${item.toneClass}`.trim()}>
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span className={styles.codeTag}>{item.code}</span>
+              </div>
+              <h2 className={styles.cellTitle}>{item.title}</h2>
+              <p className={styles.cellBody}>{item.body}</p>
             </StaggerItem>
           );
         })}
