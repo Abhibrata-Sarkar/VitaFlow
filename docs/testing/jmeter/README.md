@@ -1,4 +1,4 @@
-# JMeter Load & Performance Tests — PulseCare
+# JMeter Load & Performance Tests — VitaFlow
 
 Verifies **NFR-06 (Performance)**, **NFR-03 (Concurrency)** and **NFR-07 (Scalability)** from
 [`../../requirements.md`](../../requirements.md) with reproducible load scenarios.
@@ -28,7 +28,7 @@ JMeter is a Java desktop app. You already have Java 21 (from the Spring Boot bac
 
 Pick one target. Local gives you clean numbers; Render shows real-world latency including network + cold start.
 
-### Option A — Local (recommended for the submission numbers)
+### Option A — Local (recommended for baseline numbers)
 
 ```powershell
 # Terminal 1 — DB and Redis
@@ -83,7 +83,7 @@ cd docs\testing\jmeter
 
 Against Render:
 ```powershell
-.\run-jmeter.ps1 -BaseUrl "https://smart-healthcare-appointment-1-gsjm.onrender.com"
+.\run-jmeter.ps1 -BaseUrl "https://<your-backend-url>"
 ```
 
 The runner:

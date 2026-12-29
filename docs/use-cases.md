@@ -1,9 +1,4 @@
-# Use Cases — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+# Use Cases — VitaFlow
 
 Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, stakeholders, preconditions, trigger, main success scenario, extensions, post-conditions, and linked requirements.
 
@@ -39,7 +34,7 @@ Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, s
 | **UC-09** | Patient manages medical records vault & GDPR compliance export | Patient | S |
 | **UC-10** | Patient checks in to live waiting room & accepts early invitation | Patient, Doctor | S |
 | **UC-11** | Patient orders from Pharmacy Store & Pharmacist fulfills Rx orders | Patient, Pharmacist | S |
-| **UC-12** | User consults PulseCare RAG AI Chatbot | Patient / Guest | C |
+| **UC-12** | User consults VitaFlow RAG AI Chatbot | Patient / Guest | C |
 
 ---
 
@@ -49,7 +44,7 @@ Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, s
 |---|---|
 | **ID** | UC-01 |
 | **Primary Actor** | Patient / Doctor |
-| **Stakeholders** | Patient wants quick onboarding; Doctor requires license capture (`PENDING`); PulseCare enforces strong credentials & JWT security |
+| **Stakeholders** | Patient wants quick onboarding; Doctor requires license capture (`PENDING`); VitaFlow enforces strong credentials & JWT security |
 | **Preconditions** | User is on `/login`, `/signup`, or `/auth/forgot-password` |
 | **Trigger** | User submits login, registration, or password reset form |
 | **Linked FRs / NFRs** | FR-01, FR-20, NFR-01 |
@@ -271,7 +266,7 @@ Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, s
 
 ---
 
-## UC-12 · User consults PulseCare RAG AI Chatbot
+## UC-12 · User consults VitaFlow RAG AI Chatbot
 
 | Field | Value |
 |---|---|
@@ -280,7 +275,7 @@ Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, s
 | **Linked FRs** | FR-26 |
 
 1. User opens floating `ChatWidget`, selects quick reply or asks a platform/health/doctor/medicine/appointment query via SSE (`POST /ai/chatbot/stream` via `apps/ai-service` or `/api/chatbot/stream` via `apps/chatbot`).
-2. `apps/ai-service/chatbot.py` checks emergency patterns and queries live PulseCare backend APIs (`/doctors`, `/hospitals`, `/pharmacy`, `/appointments`) for grounded answers, while `apps/chatbot` provides the 10-node LangGraph pipeline (`input_guard`, `emergency_detector` prioritizing `112`/`108`/`911`, hybrid RAG + CRAG grading, read-only RBAC tools, and price grounding) and streams answers with citations.
+2. `apps/ai-service/chatbot.py` checks emergency patterns and queries live VitaFlow backend APIs (`/doctors`, `/hospitals`, `/pharmacy`, `/appointments`) for grounded answers, while `apps/chatbot` provides the 10-node LangGraph pipeline (`input_guard`, `emergency_detector` prioritizing `112`/`108`/`911`, hybrid RAG + CRAG grading, read-only RBAC tools, and price grounding) and streams answers with citations.
 
 ---
 
@@ -305,6 +300,6 @@ Each use case follows the **fully-dressed format** (Cockburn) with ID, actors, s
 
 ## Diagram Reference
 
-![PulseCare System Use Case Diagram](diagrams/use-case-diagram.png)
+![VitaFlow System Use Case Diagram](diagrams/use-case-diagram.png)
 
 Source asset: [diagrams/use-case-diagram.png](diagrams/use-case-diagram.png) · Related UML models: [design-document.md](design-document.md).

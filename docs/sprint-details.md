@@ -1,12 +1,4 @@
-# Sprint Details — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)  
-**Repository:** `github.com/Yug-Gabani/Smart_Healthcare_Appointment`
-
----
+# Sprint Details — VitaFlow
 
 ## 1. Delivery Timeline Overview
 
@@ -24,7 +16,7 @@ The repository developed across two documented git phases:
 | **Sprint 5** | Razorpay Payments, Refunds, Outbox & Admin     | Nov 6 – Nov 28, 2026  | `V16_1`, `V17`–`V18`, `V20`           | `US-5.1` – `US-5.6`  | [§6](#-sprint-5--payments-tiered-refunds-and-admin)           |
 | **Sprint 6** | AI Triage, Queue Windows, Chatbot & Continuity | Nov 15 – Dec 3, 2026  | `V22`–`V24`, `V30_2`–`V33`            | `US-6.1` – `US-6.15` | [§7](#-sprint-6--ai-triage-live-queue-chatbot-and-continuity) |
 
-> **Note on Calendar vs. Git Implementation Windows:** The course sprint schedule in [user-stories.md](user-stories.md) reflects planned two-week demo milestones, while several cross-cutting modules (e.g., `V16_1` payments, `V28` leaves, `V31`–`V32` live queue windows, `V30_3` notifications) landed incrementally across overlapping feature branches in `main_V2`.
+> **Note on Calendar vs. Git Implementation Windows:** The planned schedule in [user-stories.md](user-stories.md) reflects two-week milestones, while several cross-cutting modules (e.g., `V16_1` payments, `V28` leaves, `V31`–`V32` live queue windows, `V30_3` notifications) landed incrementally across overlapping feature branches.
 
 ---
 

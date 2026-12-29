@@ -1,14 +1,14 @@
-# PulseCare AI Chatbot - Step 0 Exploration & Integration Report
+# VitaFlow AI Chatbot - Step 0 Exploration & Integration Report
 
 ## 1. System Overview & Repository Context
-PulseCare is a Smart Healthcare Appointment & Triage System. The technology stack consists of:
+VitaFlow is a Smart Healthcare Appointment & Triage System. The technology stack consists of:
 - **Frontend**: React 18+, TypeScript, Tailwind CSS
 - **Backend**: Python 3.10+, FastAPI, SQLAlchemy, Alembic
 - **Database**: PostgreSQL (with local SQLite compatibility for testing and self-contained environments)
 - **AI / Agentic Workflow**: LangGraph, LangChain, SentenceTransformers / LLM embeddings
 
 ## 2. Existing System Architecture (What Exists & What We Reuse)
-The core PulseCare application provides:
+The core VitaFlow application provides:
 1. **Authentication & Session Handling**:
    - JWT-based authentication (`/api/auth/login`, `/api/auth/register`, `/api/auth/me`).
    - Role-Based Access Control (`UserRole`: `PATIENT`, `DOCTOR`, `ADMIN`).
@@ -35,7 +35,7 @@ The AI Chatbot is built as an isolated, modular sub-system:
      7. `document_grader`: Corrective RAG (CRAG) evaluating chunk relevance with an automated rewrite loop (max 2 attempts).
      8. `answer_generator`: Synthesis strictly grounded on retrieved documentation and tool outputs.
      9. `grounding_verifier`: Claim-by-claim verification of factual claims against retrieved evidence, returning a polite refusal if ungrounded.
-     10. `safety_postprocessor`: Medical non-prescriptive disclaimers, info badges (`Verified from PulseCare data` vs `General Information`), citation attachment, and internal PII scrubbing.
+     10. `safety_postprocessor`: Medical non-prescriptive disclaimers, info badges (`Verified from VitaFlow data` vs `General Information`), citation attachment, and internal PII scrubbing.
    - **Memory System (`backend/app/chatbot/memory/`)**: PostgreSQL-backed persistent sessions and messages with sliding-window context and turn summarization.
    - **Data Models & Migrations (`backend/app/models/chatbot.py`)**:
      - `ChatSession`: User or guest conversation thread.
@@ -66,4 +66,4 @@ The AI Chatbot is built as an isolated, modular sub-system:
    - PII is masked at input guard and scrubbed at postprocessing.
 4. **Non-Prescriptive Healthcare Safety**:
    - The system prompt forbids diagnosing illnesses, prescribing medication, or modifying medical dosages.
-   - Emergency detection takes unconditional priority, bypassing normal retrieval to provide immediate contact numbers for 911 / emergency care and PulseCare urgent triage.
+   - Emergency detection takes unconditional priority, bypassing normal retrieval to provide immediate contact numbers for 911 / emergency care and VitaFlow urgent triage.

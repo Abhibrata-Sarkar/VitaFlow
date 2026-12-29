@@ -1,15 +1,8 @@
-# Design Document — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
-
----
+# Design Document — VitaFlow
 
 ## 1. Purpose
 
-This Design Document consolidates the UML behavioral and structural models for PulseCare across all modules:
+This Design Document consolidates the UML behavioral and structural models for VitaFlow across all modules:
 - **Use-Case Diagram** (system boundary & actors)
 - **Domain Class Diagram** (entities, relationships, enums)
 - **Sequence Diagrams** (booking + payment, WebRTC consultation, queue check-in, prescription lifecycle)
@@ -20,7 +13,7 @@ This Design Document consolidates the UML behavioral and structural models for P
 
 ## 2. Use-Case Diagram
 
-![PulseCare System Use Case Diagram](diagrams/use-case-diagram.png)
+![VitaFlow System Use Case Diagram](diagrams/use-case-diagram.png)
 
 *(Full actor tables, preconditions, main success scenarios, extensions, and FR/NFR traceability are documented in [use-cases.md](use-cases.md).)*
 
@@ -255,7 +248,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Start(["Patient visits PulseCare"]) --> Auth{"Signed in?"}
+    Start(["Patient visits VitaFlow"]) --> Auth{"Signed in?"}
     Auth -- "No" --> Login["Register or Login via /login or /signup"]
     Auth -- "Yes" --> Entry{"Entry Path"}
     Login --> Entry

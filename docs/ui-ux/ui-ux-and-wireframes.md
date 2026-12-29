@@ -1,9 +1,4 @@
-# UI/UX Design & Wireframes — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+# UI/UX Design & Wireframes — VitaFlow
 
 ---
 
@@ -81,7 +76,7 @@ Verified directly from `apps/frontend/src/index.css` (`[data-surface="warm"]`, `
 
 ```text
 +-----------------------------------------------------------------------------------+
-| [PulseCare]    Find Doctors   Hospitals   Book Care   Store     [Bell] [Sign In]  |  <- Capsule Header
+| [VitaFlow]     Find Doctors   Hospitals   Book Care   Store     [Bell] [Sign In]  |  <- Capsule Header
 +-----------------------------------------------------------------------------------+
 |                                                                                   |
 |  Left Column: Hero & Search                   Right Column: BodyMapHero (SVG)     |
@@ -95,7 +90,7 @@ Verified directly from `apps/frontend/src/index.css` (`[data-surface="warm"]`, `
 |  [Find Doctors] [Video Consult] [Pharmacy]    |  [Start Triage for Region ->] |   |
 |  [My Health Records]                          +-------------------------------+   |
 +-----------------------------------------------------------------------------------+
-|  SpecialtyGrid (10 Specialties)  |  Patient Reviews  |  Footer (Group 6 · IT314) |
+|  SpecialtyGrid (10 Specialties)  |  Patient Reviews  |  Footer (VitaFlow)        |
 +-----------------------------------------------------------------------------------+
 ```
 
@@ -174,7 +169,7 @@ Verified directly from `apps/frontend/src/index.css` (`[data-surface="warm"]`, `
 
 ```text
 +-----------------------------------------------------------------------------------+
-| PulseCare Telehealth · Room #PC-8841 · 12:43 Elapsed        [End Consultation]   |
+| VitaFlow Telehealth · Room #VF-8841 · 12:43 Elapsed        [End Consultation]   |
 +-----------------------------------------------+-----------------------------------+
 |                                               | Sidebar Tabs:                     |
 |   Remote Participant Video Feed               | [Chat] [AI Transcript] [Rx/Notes] |
@@ -193,7 +188,7 @@ Verified directly from `apps/frontend/src/index.css` (`[data-surface="warm"]`, `
 ```text
 [Admin Portal /admin]                        [Floating ChatWidget (Bottom-Right)]
 +----------------------------------------+   +-----------------------------------+
-| Tabs: Overview | Analytics | Doctors   |   | Ask PulseCare AI      [Expand][X] |
+| Tabs: Overview | Analytics | Doctors   |   | Ask VitaFlow AI       [Expand][X] |
 |       Appointments | Payments          |   |-----------------------------------|
 | [Revenue Bar Chart 6M] [Donut Cancel]  |   | [✓ Verified Data]                 |
 | [Export Appointments CSV] [Txns CSV]   |   | Dr. Shah consults 10:00-13:00...  |

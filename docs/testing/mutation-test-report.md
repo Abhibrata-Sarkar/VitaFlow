@@ -1,8 +1,5 @@
-# Mutation Testing Report — PulseCare
+# Mutation Testing Report — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
 **Report Date:** December 3, 2026  
 **Tooling:**
 - **Backend (`apps/backend`):** PITest `1.17.3` + `pitest-junit5-plugin` `1.2.1` (`STRONGER` mutator group) + JaCoCo `0.8.12`
@@ -137,7 +134,7 @@ Targets all 7 production modules: `chatbot.py`, `graph.py`, `history_summary.py`
 
 - **Score Progression:** `46.80%` (`1,411 / 3,015`, `88` `no tests`) → `58.04%` (`1,750 / 3,015`) → `78.54%` (`2,368 / 3,015`) → **`92.50%`** (`2,789 / 3,015`).
 - **Remaining Survivors (`226`):** Largely equivalent mutants (`OrderedDict.popitem(last=False)` vs `last=None`, `builder.add_node("name", fn)` vs `builder.add_node(fn)`, `getattr(None, "content", "")` fallback equivalence) and static prompt/log phrasing.
-- **Branch Alignment Note:** The `92.50%` `mutmut` run reflects the 56-test hardening suite (`test_mutation_hardening*.py`). On the current `main_v2` working tree, `apps/ai-service` runs **26 / 26** passing tests with **100.00%** statement (`1,112/1,112`) and **100.00%** branch (`346/346`) coverage across all 7 production modules.
+- **Branch Alignment Note:** The `92.50%` `mutmut` run reflects the 56-test hardening suite (`test_mutation_hardening*.py`). On the current codebase, `apps/ai-service` runs **26 / 26** passing tests with **100.00%** statement (`1,112/1,112`) and **100.00%** branch (`346/346`) coverage across all 7 production modules.
 
 ---
 

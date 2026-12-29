@@ -1,10 +1,6 @@
-# Unit & Automated Test Report — PulseCare
+# Unit & Automated Test Report — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Verified Run Date:** December 3, 2026  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+**Verified Run Date:** December 3, 2026
 
 ---
 
@@ -184,5 +180,5 @@ Executed via `./venv/bin/python -m pytest -q --cov=backend/app --cov-branch`:
 
 ## 5. CI Integration & White-Box Analysis
 
-- **GitHub Actions (`.github/workflows/ci.yml`):** Runs on every PR and push to `main_v2`/`main` with three jobs: `backend` (`mvn -B -ntp test`), `frontend` (`npm run build`), and `ai-service` (`python -m compileall`, `import main`, `pytest`).
+- **GitHub Actions (`.github/workflows/ci.yml`):** Runs on every PR and push to `main` / `main_v2` with three jobs: `backend` (`mvn -B -ntp test`), `frontend` (`npm run build`), and `ai-service` (`python -m compileall`, `import main`, `pytest`).
 - **White-Box Basis-Path & CFG Analysis:** Detailed control-flow graphs, cyclomatic complexity $V(G)$, and branch test cases are documented in [white-box-test-report.md](white-box-test-report.md).

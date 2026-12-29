@@ -1,9 +1,9 @@
-# JMeter Load Test Results — PulseCare
+# JMeter Load Test Results — VitaFlow
 
 **Run date:** YYYY-MM-DD
 **Target:** _(local `http://localhost:8080` / Render `https://...onrender.com`)_
 **JMeter version:** 5.6.3
-**Tester:** _(your name, roll number)_
+**Tester:** _(your name)_
 
 ---
 

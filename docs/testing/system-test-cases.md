@@ -1,9 +1,4 @@
-# System Testing (Black-Box & Acceptance Level Test Cases) — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+# System Testing (Black-Box & Acceptance Level Test Cases) — VitaFlow
 
 ---
 
@@ -61,7 +56,7 @@ System testing verifies end-to-end functional behavior against requirements (`FR
 
 ## 3. Part B — Acceptance Level Test Cases (UAT)
 
-All acceptance scenarios target end-to-end clinical and operational journeys on [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app) (and local equivalent).
+All acceptance scenarios target end-to-end clinical and operational journeys on the deployed application (and local equivalent).
 
 | UAT ID | Linked UC / FR / US | Persona | End-to-End Acceptance Scenario | Pass Criteria | Execution Status |
 |---|---|---|---|---|---|

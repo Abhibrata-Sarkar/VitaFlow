@@ -1,9 +1,5 @@
-# GUI Testing & Usability Evaluation — PulseCare
+# GUI Testing & Usability Evaluation — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Target Web Application:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)  
 **Frontend Stack:** React 19 · TypeScript · Vite 8 · React Router 7 · Framer Motion · GSAP · Tailwind/CSS Custom Tokens  
 
 ---
@@ -25,9 +21,9 @@
 
 | GUI ID | Route / Component | Action / Test Steps | Expected Visual & Behavioral Result | Status |
 |---|---|---|---|---|
-| **GUI-01** | `/` (`LandingPage.tsx`, `Header.tsx`) | Open `https://smart-healthcare-appointment-wheat.vercel.app` as guest; inspect capsule header, hospital quick-search (defaults `Ahmedabad`), and footer. | Soft Mint `#eaf6f2` canvas loads; hospital search debounces 300ms and opens `HospitalPreviewModal`; desktop & mobile hamburger menus open cleanly. | Ready / Manual |
+| **GUI-01** | `/` (`LandingPage.tsx`, `Header.tsx`) | Open `/` (app root) as guest; inspect capsule header, hospital quick-search (defaults `Ahmedabad`), and footer. | Soft Mint `#eaf6f2` canvas loads; hospital search debounces 300ms and opens `HospitalPreviewModal`; desktop & mobile hamburger menus open cleanly. | Ready / Manual |
 | **GUI-02** | `BodyMapHero.tsx` | Hover/click hotspots on Front (`9`) & Back (`5`) anatomy views; press `←` / `→` arrow keys; click `"Can't find it on the figure?"`. | Active hotspot highlights; keyboard arrow navigation cycles regions; clicking `"Start triage"` routes to `/book` with pre-populated complaint. | Ready / Manual |
-| **GUI-03** | `/signup` (`AuthPage.tsx`, `PasswordStrengthMeter.tsx`) | Toggle between `PATIENT` and `DOCTOR`; type weak password `"abc"`, then `"PulseCare@2026"`; enter invalid phone `"abc"`. | Strength meter updates live (`weak` → `strong` 5/5 checks); DOCTOR toggle reveals Specialty dropdown, `HospitalAutocomplete`, and Registration Number field; invalid inputs block submit inline. | Ready / Manual |
+| **GUI-03** | `/signup` (`AuthPage.tsx`, `PasswordStrengthMeter.tsx`) | Toggle between `PATIENT` and `DOCTOR`; type weak password `"abc"`, then `"VitaFlow@2026"`; enter invalid phone `"abc"`. | Strength meter updates live (`weak` → `strong` 5/5 checks); DOCTOR toggle reveals Specialty dropdown, `HospitalAutocomplete`, and Registration Number field; invalid inputs block submit inline. | Ready / Manual |
 | **GUI-04** | `/auth/forgot-password` & `/auth/reset-password` | Click `"Forgot password?"` on `/login`; switch between `OTP` (email → 6-digit OTP verify → new password) and `Instant Reset` modes; also test `/auth/reset-password?token=...`. | `ForgotPasswordPage` enforces `PasswordStrengthMeter` + confirmation match across `/password-reset/otp-request`, `/verify-otp`, `/confirm-otp`, and `/instant` flows; `ResetPasswordPage` handles token links. | Ready / Manual |
 | **GUI-05** | `ProtectedRoute.tsx` | As `PATIENT`, manually navigate to `/doctor` or `/admin`; as guest, navigate to `/book`. | Cross-role access silently redirects to user's home dashboard (`/patient`); guest redirects to `/login?next=%2Fbook`. | Ready / Manual |
 

@@ -1,9 +1,4 @@
-# User Stories — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+# User Stories — VitaFlow
 
 User stories are grouped by sprint. Format: *As a [role], I want [feature], so that [benefit]* — followed by acceptance criteria and linked requirements. *(See [sprint-details.md](sprint-details.md) for per-sprint sequence and class diagrams.)*
 
@@ -424,7 +419,7 @@ User stories are grouped by sprint. Format: *As a [role], I want [feature], so t
 **Acceptance:**
 - `DoctorReviewModal` submits to `DoctorReviewController` and updates doctor rating averages.
 
-### US-6.15 PulseCare RAG AI Chatbot (`apps/ai-service` & `apps/chatbot`)
+### US-6.15 VitaFlow RAG AI Chatbot (`apps/ai-service` & `apps/chatbot`)
 > **As a** patient or visitor  
 > **I want** a floating AI assistant with verified live-DB answers, citations, emergency short-circuiting, and triage handoff  
 > **so that** I can get instant answers about platform workflows, doctors, and medicines.
@@ -447,4 +442,4 @@ User stories are grouped by sprint. Format: *As a [role], I want [feature], so t
 | 6. AI Triage, Queue, Chatbot, UX | 15 (`US-6.1`–`6.15`) | 3 M · 10 S · 2 C |
 | **Total** | **43** | **24 M · 17 S · 2 C** |
 
-*(Open gaps, unimplemented security checks, and deferred post-course backlog are consolidated in [known-gaps.md](known-gaps.md).)*
+*(Open gaps, unimplemented security checks, and deferred backlog are consolidated in [known-gaps.md](known-gaps.md).)*

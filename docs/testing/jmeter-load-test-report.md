@@ -1,8 +1,5 @@
-# JMeter Load & Performance Testing Report — PulseCare
+# JMeter Load & Performance Testing Report — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
 **Tool:** Apache JMeter 5.6.3 (headless CLI via `docs/testing/jmeter/run-jmeter.ps1`)  
 **Test Plan:** `docs/testing/jmeter/pulsecare-load-test.jmx`  
 **Target Environment:** Local Spring Boot Backend (`http://localhost:8080`) + FastAPI AI Service (`http://localhost:8001`, `gemini-3.5-flash-lite`)  

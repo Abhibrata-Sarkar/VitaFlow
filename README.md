@@ -1,12 +1,11 @@
 <div align="center">
 
-<img src="apps/frontend/public/favicon.svg" alt="PulseCare Logo" width="68" height="68" />
+<img src="apps/frontend/public/favicon.svg" alt="VitaFlow Logo" width="68" height="68" />
 
-# PulseCare
+# VitaFlow
 
 ### Smart Healthcare Appointment, AI Triage, Telehealth & Pharmacy Platform
 
-[![Live App](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://smart-healthcare-appointment-wheat.vercel.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
@@ -17,21 +16,21 @@
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 
-PulseCare is a full-stack clinical operations and telehealth platform built with a **modular-monolith Spring Boot API**, **specialized FastAPI + LangGraph AI microservices**, and a **React 19 + TypeScript SPA**. It unifies AI-assisted symptom triage, concurrency-safe appointment booking, live waiting queues, peer-to-peer WebRTC video consultations, automated clinical summaries, signed PDF e-prescriptions, medical records management, and an integrated pharmacy.
+VitaFlow is a full-stack clinical operations and telehealth platform built with a **modular-monolith Spring Boot API**, **specialized FastAPI + LangGraph AI microservices**, and a **React 19 + TypeScript SPA**. It unifies AI-assisted symptom triage, concurrency-safe appointment booking, live waiting queues, peer-to-peer WebRTC video consultations, automated clinical summaries, signed PDF e-prescriptions, medical records management, and an integrated pharmacy.
 
 [Architecture](#architecture) · [Core Features](#core-features) · [Engineering & Resilience](#engineering--resilience-details) · [Tech Stack](#tech-stack) · [Database Design](#database-design) · [API Reference](#api-reference) · [Quick Start](#quick-start) · [Testing & QA](#testing--quality-assurance)
 
 </div>
 
-> **Medical Disclaimer:** PulseCare is an academic and portfolio software engineering project. All AI triage classifications, queue recommendations, and consultation summaries are **advisory only**; licensed clinicians retain full authority over all medical decisions.
+> **Medical Disclaimer:** VitaFlow is a portfolio project. All AI triage classifications, queue recommendations, and consultation summaries are **advisory only**; licensed clinicians retain full authority over all medical decisions.
 
 ---
 
 ## Architecture
 
-PulseCare is structured as four collaborating applications backed by PostgreSQL, Redis, and optional cloud/event infrastructure:
+VitaFlow is structured as four collaborating applications backed by PostgreSQL, Redis, and optional cloud/event infrastructure:
 
-1. **Frontend SPA (`apps/frontend`)** — 75 TypeScript/TSX modules built with React 19, Vite 8, and React Router 7, deployed on Vercel (`smart-healthcare-appointment-wheat.vercel.app`).
+1. **Frontend SPA (`apps/frontend`)** — 75 TypeScript/TSX modules built with React 19, Vite 8, and React Router 7, deployed on Vercel.
 2. **Core Clinical & Commerce API (`apps/backend`)** — 244 Java 21 source files organized into 7 vertical domain modules (`auth`, `user`, `clinic`, `pharmacy`, `payment`, `notification`, `common`) with 26 REST controllers, 30 JPA entities, and 36 Flyway migrations (`V1`–`V33`).
 3. **Clinical AI & Live-DB Chatbot Service (`apps/ai-service`)** — FastAPI + LangChain + LangGraph microservice providing pre-visit symptom triage, pre-visit patient history briefs, doctor queue advising, 5-node consultation summarization, and live-DB SSE chat (`/chatbot/*`).
 4. **Standalone Conversational RAG Chatbot (`apps/chatbot`)** — FastAPI + 10-node LangGraph agentic workflow with hybrid retrieval (dense cosine similarity + BM25 + Reciprocal Rank Fusion + CRAG document grading), SSE streaming, and user-scoped memory.
@@ -109,7 +108,7 @@ flowchart LR
 
 ## Engineering & Resilience Details
 
-| Engineering Concern | Implementation in PulseCare |
+| Engineering Concern | Implementation in VitaFlow |
 | :--- | :--- |
 | **Zero-Credential Local Boot** | Redis, Kafka, MinIO S3, Cloudinary, Gmail SMTP, WhatsApp, Razorpay, and LLM providers (Gemini / OpenRouter) all detect missing keys and degrade cleanly to in-memory, local-disk, console-log, test-mode, or deterministic rule-based fallbacks. |
 | **Concurrency & Double-Booking Prevention** | `appointment_windows` and doctor queue `claim` operations use JPA `@Lock(PESSIMISTIC_WRITE)` (`FOR UPDATE`) paired with Redis Lua-scripted slot holds so concurrent requests cannot overbook a window or double-claim a patient. |
@@ -174,7 +173,7 @@ erDiagram
 ## Repository Structure
 
 ```text
-Smart_Healthcare_Appointment/
+VitaFlow/
 ├── .github/workflows/ci.yml       # CI: Backend (JDK 21 + Maven), Frontend (Vite + TS), AI Service (Python 3.11)
 ├── apps/
 │   ├── backend/               # Spring Boot REST API (auth, clinic, notification, pharmacy, payment, Flyway V1–V33)
@@ -292,7 +291,7 @@ Refer to `apps/backend/.env.example` and `apps/ai-service/.env.example` for comp
 
 ## Testing & Quality Assurance
 
-GitHub Actions (`.github/workflows/ci.yml`) validates the Backend, Frontend, and AI Service on every push and pull request targeting `main_v2` or `main`.
+GitHub Actions (`.github/workflows/ci.yml`) validates the Backend, Frontend, and AI Service on every push and pull request targeting `main`.
 
 | Layer | Command | Verification Scope |
 | :--- | :--- | :--- |
@@ -306,7 +305,7 @@ GitHub Actions (`.github/workflows/ci.yml`) validates the Backend, Frontend, and
 
 ## Documentation
 
-Full software engineering deliverables, architecture diagrams, and verification reports are maintained in [`docs/`](docs/README.md):
+Full documentation, architecture diagrams, and verification reports are maintained in [`docs/`](docs/README.md):
 
 - **Requirements & Planning:** [SRS (`docs/requirements.md`)](docs/requirements.md) · [Use Cases](docs/use-cases.md) · [User Stories](docs/user-stories.md) · [Sprint Details](docs/sprint-details.md)
 - **Architecture & Design:** [System Design](docs/system-design.md) · [Object Design](docs/object-design.md) · [Design Document](docs/design-document.md) · [UI/UX & Wireframes](docs/ui-ux/ui-ux-and-wireframes.md)

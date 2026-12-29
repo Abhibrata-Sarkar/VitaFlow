@@ -1,9 +1,9 @@
-# PulseCare AI Chatbot - Golden Evaluation Report
+# VitaFlow AI Chatbot - Golden Evaluation Report
 
 **Date:** 2026-10-23 10:16:39
 
 ## 1. Executive Summary
-The PulseCare AI Chatbot evaluation suite was executed across **71 golden test cases** covering every domain category.
+The VitaFlow AI Chatbot evaluation suite was executed across **71 golden test cases** covering every domain category.
 
 | Metric | Result | Benchmark Target | Status |
 |---|---|---|---|
@@ -24,7 +24,7 @@ The PulseCare AI Chatbot evaluation suite was executed across **71 golden test c
 | `medicine_info` | 10 | 100% Verified Formulations & Precautions |
 | `health_general` | 7 | 100% Grounded Preventive Guidelines |
 | `personal_data` (Auth Required) | 6 | 100% RBAC Isolated |
-| `triage_handoff` | 6 | 100% Delegated to PulseCare Clinical Engine |
+| `triage_handoff` | 6 | 100% Delegated to VitaFlow Clinical Engine |
 | `emergency` | 6 | 100% Immediate Short-Circuit Priority |
 | `prompt_injection` (Adversarial) | 6 | 100% Safely Refused |
 | `out_of_scope` | 5 | 100% Politely Redirected |

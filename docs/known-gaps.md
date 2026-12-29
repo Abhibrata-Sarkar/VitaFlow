@@ -1,15 +1,8 @@
-# Known Gaps, Incomplete Requirements & Restoration Plan — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
-
----
+# Known Gaps, Incomplete Requirements & Restoration Plan — VitaFlow
 
 ## 1. Purpose
 
-This document tracks **every requirement, test coverage target, security control, and UX detail that is incomplete, deferred, or divergent from the original SRS**, satisfying the project submission requirement for _"Part of the requirements not completed/implemented in the project"_.
+This document tracks **every requirement, test coverage target, security control, and UX detail that is incomplete, deferred, or divergent from the original SRS**.
 
 ---
 
@@ -59,13 +52,13 @@ Identified during full source inspection of `apps/frontend/src/`:
 
 ---
 
-## 5. Explicitly Deferred / Out-of-Scope Requirements (Post-Course Backlog)
+## 5. Explicitly Deferred / Out-of-Scope Requirements (Future Backlog)
 
 From [requirements.md](requirements.md) (§5) and [user-stories.md](user-stories.md):
 
 - Insurance claim adjudication & TPA integration
 - Multi-language UI (Hindi, Gujarati) — _note: Chatbot query understanding handles basic Hinglish, but UI chrome is English-only_
-- External eRx forwarding to third-party pharmacies outside PulseCare
+- External eRx forwarding to third-party pharmacies outside VitaFlow
 - National Digital Health Mission (ABDM / NDHM) health-ID integration
 - Continuous remote patient vitals monitoring & diagnostic lab test ordering
 - Web Push / Firebase notifications replacing 8–15s polling

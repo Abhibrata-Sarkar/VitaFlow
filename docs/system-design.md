@@ -1,35 +1,28 @@
-# System Design (Combined for All Implemented Sprints) — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
-
----
+# System Design (Combined for All Implemented Sprints) — VitaFlow
 
 ## 1. Purpose and Architectural Style
 
-This document presents the **combined system design** across all six implemented sprints (`main_v2`, Flyway `V1`–`V33`). PulseCare follows a **modular-monolith core API + specialized AI microservices + Single-Page Application (SPA)** architecture:
+This document presents the **combined system design** across all six implemented sprints (Flyway `V1`–`V33`). VitaFlow follows a **modular-monolith core API + specialized AI microservices + Single-Page Application (SPA)** architecture:
 
-1. **Frontend SPA (`apps/frontend`)**: React 19 + TypeScript + Vite 8 application deployed on Vercel (`https://smart-healthcare-appointment-wheat.vercel.app`).
-2. **Core Clinical & Commerce Backend (`apps/backend`)**: Spring Boot 3.3.5 / Java 21 REST API deployed on Render (`https://smart-healthcare-appointment-1-gsjm.onrender.com`), structured cleanly into vertical domain modules (`auth`, `user`, `clinic`, `pharmacy`, `payment`, `notification`, `common`).
-3. **Clinical AI & Live-DB Chatbot Service (`apps/ai-service`)**: FastAPI + LangChain + LangGraph microservice deployed on Render (`https://smart-healthcare-appointment-2-hul8.onrender.com`), providing pre-visit triage, consultation summarization, doctor queue advising, pre-visit patient history summarization, and the live-DB-backed `/chatbot/*` SSE assistant.
+1. **Frontend SPA (`apps/frontend`)**: React 19 + TypeScript + Vite 8 application deployed on Vercel.
+2. **Core Clinical & Commerce Backend (`apps/backend`)**: Spring Boot 3.3.5 / Java 21 REST API deployed on Render, structured cleanly into vertical domain modules (`auth`, `user`, `clinic`, `pharmacy`, `payment`, `notification`, `common`).
+3. **Clinical AI & Live-DB Chatbot Service (`apps/ai-service`)**: FastAPI + LangChain + LangGraph microservice deployed on Render, providing pre-visit triage, consultation summarization, doctor queue advising, pre-visit patient history summarization, and the live-DB-backed `/chatbot/*` SSE assistant.
 4. **Standalone Conversational RAG Chatbot (`apps/chatbot`)**: FastAPI + 10-node LangGraph agentic workflow with hybrid retrieval (dense cosine + BM25 + RRF + CRAG grading), SSE streaming, and user-scoped memory.
 
 ---
 
 ## 2. Combined System & Deployment Architecture
 
-![PulseCare Combined System and Deployment Architecture](diagrams/system-architecture.png)
+![VitaFlow Combined System and Deployment Architecture](diagrams/system-architecture.png)
 
 ### Deployment & Proxy Topology
 
 ```mermaid
 flowchart LR
     User["End User Browser (Patient / Doctor / Admin / Pharmacist)"]
-    Vercel["Vercel Edge (smart-healthcare-appointment-wheat.vercel.app)"]
-    Backend["Spring Boot API (smart-healthcare-appointment-1-gsjm.onrender.com)"]
-    AIService["FastAPI AI + Live Chatbot Service (smart-healthcare-appointment-2-hul8.onrender.com)"]
+    Vercel["Vercel Edge (Frontend SPA)"]
+    Backend["Spring Boot API (Render)"]
+    AIService["FastAPI AI + Live Chatbot Service (Render)"]
     Chatbot["Standalone RAG Chatbot (:8000 / VITE_CHATBOT_API_URL)"]
     PG[("PostgreSQL 16 (Flyway V1..V33)")]
     Redis[("Redis 7 (Slot Holds + WebRTC Signals)")]
@@ -54,7 +47,7 @@ flowchart LR
 
 | Environment | Frontend Origin | `/api/*` Target | `/ai/*` Target | `/ai/chatbot/*` / `/api/chatbot/*` Target |
 |---|---|---|---|---|
-| **Production (Vercel + Render)** | `https://smart-healthcare-appointment-wheat.vercel.app` | `https://smart-healthcare-appointment-1-gsjm.onrender.com/api/:path*` (`vercel.json`) | `https://smart-healthcare-appointment-2-hul8.onrender.com/:path*` (`vercel.json`) | Defaults to `/ai/chatbot` (overridable via `VITE_CHATBOT_API_URL`) |
+| **Production (Vercel + Render)** | Vercel Edge URL | Render Backend (`/api/:path*` via `vercel.json`) | Render AI Service (`/:path*` via `vercel.json`) | Defaults to `/ai/chatbot` (overridable via `VITE_CHATBOT_API_URL`) |
 | **Local Vite Dev (`vite.config.ts`)** | `http://localhost:5173` | `http://127.0.0.1:8080` | `http://127.0.0.1:8001` (strips `/ai` prefix) | `http://127.0.0.1:8001/chatbot` (or `:8000`) |
 | **Docker Compose (`docker/docker-compose.yml`)** | `http://localhost:5173` | `http://backend:8080` | `http://ai-service:8001` (`full` profile) | `http://ai-service:8001/chatbot` / local FastAPI |
 | **Automated Backend Tests (`application-test.yml`)** | — | H2 PostgreSQL-mode (`jdbc:h2:mem:healthcare_test`) | Unreachable / `MockRestServiceServer` fallback | `TestClient` + SQLite (`apps/chatbot` & `apps/ai-service`) |

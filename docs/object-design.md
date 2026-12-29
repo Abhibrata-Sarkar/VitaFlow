@@ -1,15 +1,8 @@
-# Object Design — PulseCare
-
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
-
----
+# Object Design — VitaFlow
 
 ## 1. Object-Oriented Architecture & Layering
 
-PulseCare enforces a strict four-layer object model in `apps/backend` (`com.group6.healthcare.*`), paired with typed DTO interfaces and resilient client service objects in `apps/frontend/src/`:
+VitaFlow enforces a strict four-layer object model in `apps/backend` (`com.group6.healthcare.*`), paired with typed DTO interfaces and resilient client service objects in `apps/frontend/src/`:
 
 1. **Boundary / Controller Layer :** Validates HTTP payloads (`@Valid`), enforces coarse RBAC (`@PreAuthorize`), extracts `AppUserPrincipal` identity from `SecurityContext`, and maps domain responses via immutable Java `record` DTOs.
 2. **Application / Service Layer :** Encapsulates `@Transactional` workflows, business invariants, state-machine guards, pessimistic locking, IDOR ownership validation, and external service fallbacks.

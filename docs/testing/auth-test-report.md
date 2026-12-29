@@ -1,8 +1,5 @@
-# Authentication & Security QA Test Report — PulseCare
+# Authentication & Security QA Test Report — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
 **Latest Verified Execution:** December 3, 2026  
 **Environment:** Java 21 / Spring Boot 3.3.5 / Spring Security 6 / MockMvc / H2 Test Context  
 **Test Suites:**

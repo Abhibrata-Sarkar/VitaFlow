@@ -1,6 +1,6 @@
-# PulseCare AI Healthcare Chatbot - Architecture & Technical Guide
+# VitaFlow AI Healthcare Chatbot - Architecture & Technical Guide
 
-The PulseCare AI Chatbot is an enterprise-grade, context-aware conversational agent designed for the PulseCare Smart Healthcare Appointment & Triage System. It enables patients to discover specialists, review live consultation schedules and transparent pricing, retrieve medication precautions, access personalized appointment records, and evaluate symptoms via PulseCare's clinical triage engine.
+The VitaFlow AI Chatbot is an enterprise-grade, context-aware conversational agent designed for the VitaFlow Smart Healthcare Appointment & Triage System. It enables patients to discover specialists, review live consultation schedules and transparent pricing, retrieve medication precautions, access personalized appointment records, and evaluate symptoms via VitaFlow's clinical triage engine.
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TD
 | **7** | `document_grader` | Corrective RAG (CRAG) evaluating retrieved chunk relevance. If weak, triggers query reformulation and retrieval retry (up to 2 loops). |
 | **8** | `answer_generator` | Grounded synthesis strictly derived from evidence in retrieved chunks and tool results. Merges multi-route answers into structured sections. |
 | **9** | `grounding_verifier` | Self-checking claim verification. Ensures all doctor names, fees, room numbers, and medical precautions exist in retrieved evidence. Returns honest fallback if ungrounded. |
-| **10** | `safety_postprocessor` | Assigns visible badge (`Verified from PulseCare data` vs `General Information`), attaches citation metadata (source, section, last_updated), appends non-prescriptive medical disclaimers, and scrubs internal secrets/PII. |
+| **10** | `safety_postprocessor` | Assigns visible badge (`Verified from VitaFlow data` vs `General Information`), attaches citation metadata (source, section, last_updated), appends non-prescriptive medical disclaimers, and scrubs internal secrets/PII. |
 
 ---
 

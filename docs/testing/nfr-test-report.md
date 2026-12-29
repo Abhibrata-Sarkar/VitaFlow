@@ -1,9 +1,5 @@
-# Non-Functional Testing Report — PulseCare
+# Non-Functional Testing Report — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)  
 **Audit Date:** December 3, 2026
 
 ---
@@ -57,24 +53,24 @@ During the local test execution (`./mvnw -B -o -Daether.syncContext.named.factor
 
 ### 3.2 Reproducible Load & Stress Benchmark Plan (for Live Deployment)
 
-> **Transparency Note:** Live HTTP load testing against Render (`https://smart-healthcare-appointment-1-gsjm.onrender.com`, `https://smart-healthcare-appointment-2-hul8.onrender.com`) and Vercel (`https://smart-healthcare-appointment-wheat.vercel.app`) was **not executed** during this offline workspace audit. Run the following Apache Bench (`ab`) suite from an internet-connected terminal to capture live p95 latency metrics:
+> **Transparency Note:** Live HTTP load testing against deployed Render and Vercel instances was **not executed** during this offline workspace audit. Run the following Apache Bench (`ab`) suite from an internet-connected terminal against your deployment URLs to capture live p95 latency metrics:
 
 ```bash
 # 1. Warm up Render free-tier instance & verify health
-curl -w "\nTotal: %{time_total}s\n" https://smart-healthcare-appointment-wheat.vercel.app/api/ping
-curl -w "\nTotal: %{time_total}s\n" https://smart-healthcare-appointment-2-hul8.onrender.com/health
+curl -w "\nTotal: %{time_total}s\n" https://<your-app-url>/api/ping
+curl -w "\nTotal: %{time_total}s\n" https://<your-ai-service-url>/health
 
 # 2. Public hospital search (target: p95 < 500 ms, 500 requests, concurrency 20)
-ab -n 500 -c 20 "https://smart-healthcare-appointment-wheat.vercel.app/api/v1/hospitals/public/search?city=Ahmedabad"
+ab -n 500 -c 20 "https://<your-app-url>/api/v1/hospitals/public/search?city=Ahmedabad"
 
 # 3. Authenticated doctor search (replace $JWT with valid PATIENT Bearer token)
 ab -n 500 -c 20 -H "Authorization: Bearer $JWT" \
-  "https://smart-healthcare-appointment-wheat.vercel.app/api/v1/doctors?specialty=Cardiology"
+  "https://<your-app-url>/api/v1/doctors?specialty=Cardiology"
 
 # 4. AI Triage endpoint (target: p95 < 3000 ms, 50 requests, concurrency 5)
 ab -n 50 -c 5 -p triage_payload.json -T application/json \
   -H "Authorization: Bearer $JWT" \
-  "https://smart-healthcare-appointment-wheat.vercel.app/api/v1/triage/assess"
+  "https://<your-app-url>/api/v1/triage/assess"
 ```
 
 ---

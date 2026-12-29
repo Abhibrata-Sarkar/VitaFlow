@@ -1,4 +1,4 @@
-# PulseCare knowledge source setup
+# VitaFlow knowledge source setup
 
 The chatbot uses one source contract (`SourceRequest` in, `EvidenceRecord` out) and a registry that continues when an optional source is missing or fails. Source errors are logged with a source id and error type only; file paths, database exception text, and credentials are not sent to the user.
 
@@ -22,9 +22,9 @@ When PostgreSQL is available, verify the configured connection and the existing 
 
 ## Application and medical knowledge
 
-`PULSECARE_KNOWLEDGE_FILES_JSON` lists Markdown/text files for PulseCare application help. `MEDICAL_KNOWLEDGE_FILES_JSON` lists general medical education documents. These sources are separate and can be updated independently. The defaults point to the maintained files under `knowledge_base/`; missing files are optional and do not stop chat processing.
+`PULSECARE_KNOWLEDGE_FILES_JSON` lists Markdown/text files for VitaFlow application help. `MEDICAL_KNOWLEDGE_FILES_JSON` lists general medical education documents. These sources are separate and can be updated independently. The defaults point to the maintained files under `knowledge_base/`; missing files are optional and do not stop chat processing.
 
-Only retrieved application documents support PulseCare policy or feature claims. General health education can use the configured LLM with relevant medical documents and the medical safety prompt. No website crawling or live availability source is used.
+Only retrieved application documents support VitaFlow policy or feature claims. General health education can use the configured LLM with relevant medical documents and the medical safety prompt. No website crawling or live availability source is used.
 
 ## Adding a source
 

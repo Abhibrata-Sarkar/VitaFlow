@@ -1,8 +1,5 @@
-# White-Box Testing Report (Basis-Path, CFG & Branch Coverage) — PulseCare
+# White-Box Testing Report (Basis-Path, CFG & Branch Coverage) — VitaFlow
 
-**Project:** Smart Healthcare Appointment and Triage System (PulseCare)  
-**Course:** IT314 Software Engineering · Autumn 2026–27  
-**Group:** 6  
 **Codebase Scope:** `apps/backend/src/main/java/com/group6/healthcare/` & `apps/ai-service/`  
 
 ---

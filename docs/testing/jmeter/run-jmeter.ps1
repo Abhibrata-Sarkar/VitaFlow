@@ -1,8 +1,8 @@
-# Headless JMeter runner for PulseCare NFR load test.
+# Headless JMeter runner for VitaFlow NFR load test.
 #
 # Usage:
 #   .\run-jmeter.ps1                                                    # local backend
-#   .\run-jmeter.ps1 -BaseUrl "https://smart-healthcare-appointment-1-gsjm.onrender.com"
+#   .\run-jmeter.ps1 -BaseUrl "https://<your-backend-url>"
 #   .\run-jmeter.ps1 -BaseUrl "http://localhost:8080" -Email "test@example.com" -Password "Pass@123"
 #
 # Generates:

@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "PulseCare - Authentication & Security Test Suite",
-    "description": "Comprehensive automated API tests for PulseCare Auth, Security, RBAC, and Password Reset endpoints.",
+    "name": "VitaFlow - Authentication & Security Test Suite",
+    "description": "Comprehensive automated API tests for VitaFlow Auth, Security, RBAC, and Password Reset endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -106,7 +106,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"test.doctor.pm@example.com\",\n  \"password\": \"DoctorPass@123\",\n  \"fullName\": \"Dr. Postman Smith\",\n  \"phone\": \"+919988776656\",\n  \"role\": \"DOCTOR\",\n  \"specialty\": \"Cardiology\",\n  \"hospitalName\": \"PulseCare Center\",\n  \"registrationNumber\": \"REG-PM-12345\"\n}"
+          "raw": "{\n  \"email\": \"test.doctor.pm@example.com\",\n  \"password\": \"DoctorPass@123\",\n  \"fullName\": \"Dr. Postman Smith\",\n  \"phone\": \"+919988776656\",\n  \"role\": \"DOCTOR\",\n  \"specialty\": \"Cardiology\",\n  \"hospitalName\": \"VitaFlow Center\",\n  \"registrationNumber\": \"REG-PM-12345\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/auth/register",

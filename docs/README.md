@@ -1,13 +1,8 @@
-# PulseCare Documentation Index — IT314 Group 6
+# VitaFlow Documentation Index
 
-**Project:** Smart Healthcare Appointment, Triage, Telehealth & Pharmacy Platform (PulseCare)  
-**Live Deployment:** [https://smart-healthcare-appointment-wheat.vercel.app](https://smart-healthcare-appointment-wheat.vercel.app)
+## Documentation Map
 
----
-
-## Submission Checklist Mapping
-
-| Submission Requirement | Document(s) |
+| Area | Document(s) |
 |---|---|
 | **FR / NFR / Domain Rules (SRS)** | [requirements.md](requirements.md) |
 | **Use Cases & Diagram** | [use-cases.md](use-cases.md) · [diagrams/use-case-diagram.png](diagrams/use-case-diagram.png) |
