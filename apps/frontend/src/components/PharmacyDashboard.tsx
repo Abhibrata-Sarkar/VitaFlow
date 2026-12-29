@@ -121,6 +121,7 @@ export const PharmacyDashboard: React.FC = () => {
   return (
     <EditorialPage className={styles.page}>
       <header className={styles.header}>
+        <span className={styles.eyebrow}>Fulfillment workspace</span>
         <h1 className={styles.title}>Pharmacy desk</h1>
         <p className={styles.subtitle}>
           Orders patients have sent to VitaFlow pharmacy. Dispense the medicines, then mark them
@@ -156,39 +157,43 @@ export const PharmacyDashboard: React.FC = () => {
           <Spinner size={20} label="Loading pharmacy orders…" />
         </div>
       ) : rows.length === 0 ? (
-        <EmptyState
-          icon={<Package size={26} aria-hidden="true" />}
-          title={`No ${tab.replace('_', ' ').toLowerCase()} orders`}
-          description="New prescription fulfillment requests will appear here as patients submit them."
-        />
+        <div className={styles.emptySlot}>
+          <EmptyState
+            icon={<Package size={26} aria-hidden="true" />}
+            title={`No ${tab.replace('_', ' ').toLowerCase()} orders`}
+            description="New prescription fulfillment requests will appear here as patients submit them."
+          />
+        </div>
       ) : (
-        <div className={styles.grid}>
+        <div className={styles.list}>
           {rows.map((o, idx) => (
             <motion.button
               key={o.id}
               type="button"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...CALM_SPRING, delay: Math.min(idx * 0.03, 0.24) }}
+              transition={{ ...CALM_SPRING, delay: Math.min(idx * 0.025, 0.22) }}
               onClick={() => setSelected(o)}
-              className={styles.orderCard}
+              className={styles.orderRow}
             >
-              <div className={styles.orderCardTop}>
+              <div className={styles.rowLeft}>
                 <span className={styles.patientName}>{o.patientName || 'Patient'}</span>
-                <StatusPill status={o.status} />
+                <div className={styles.doctorLine}>
+                  <Stethoscope size={13} className={styles.doctorIcon} aria-hidden="true" />
+                  <span>
+                    {o.doctorName || 'Doctor'}
+                    {o.doctorSpecialty ? ` · ${o.doctorSpecialty}` : ''}
+                  </span>
+                </div>
               </div>
 
-              <div className={styles.doctorLine}>
-                <Stethoscope size={13} className={styles.doctorIcon} aria-hidden="true" />
-                <span>
-                  {o.doctorName || 'Doctor'}
-                  {o.doctorSpecialty ? ` · ${o.doctorSpecialty}` : ''}
+              <div className={styles.rowRight}>
+                <span className={styles.rowMeta}>
+                  {o.items.length} medicine{o.items.length === 1 ? '' : 's'} ·{' '}
+                  {new Date(o.createdAt).toLocaleString()}
                 </span>
-              </div>
-
-              <div className={styles.cardMeta}>
-                {o.items.length} medicine{o.items.length === 1 ? '' : 's'} · placed{' '}
-                {new Date(o.createdAt).toLocaleString()}
+                <StatusPill status={o.status} />
+                <span className={styles.inspectCue}>Inspect →</span>
               </div>
             </motion.button>
           ))}
@@ -232,24 +237,13 @@ export const PharmacyDashboard: React.FC = () => {
             </h3>
             <div className={styles.medList}>
               {selected.items.map((it, idx) => (
-                <div
-                  key={it.id || idx}
-                  className={styles.itemCard}
-                  style={{ display: 'flex', alignItems: 'center', gap: 12 }}
-                >
+                <div key={it.id || idx} className={styles.itemRow}>
                   <img
                     src={getMedicineImage({ name: it.drugName })}
                     alt={it.drugName}
                     onError={handleMedicineImageError}
                     loading="lazy"
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 10,
-                      objectFit: 'cover',
-                      backgroundColor: '#F2F5F9',
-                      flexShrink: 0,
-                    }}
+                    className={styles.medThumb}
                   />
                   <div style={{ minWidth: 0 }}>
                     <div className={styles.drugName}>{it.drugName}</div>
@@ -288,7 +282,7 @@ export const PharmacyDashboard: React.FC = () => {
               <div className={styles.actionRow}>
                 {selected.status === 'NEW' && (
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     loading={acting}
                     onClick={() => dispense(selected.id)}
                     className={styles.actionPrimary}
@@ -299,7 +293,7 @@ export const PharmacyDashboard: React.FC = () => {
                 )}
                 {selected.status === 'DISPENSED' && (
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     loading={acting}
                     onClick={() => pickup(selected.id)}
                     className={styles.actionPrimary}
@@ -358,7 +352,7 @@ export const StatusPill: React.FC<{ status: PharmacyOrderStatus }> = ({ status }
     NEW: { tone: 'accent', label: 'New', icon: <Package size={11} aria-hidden="true" /> },
     DISPENSED: { tone: 'moderate', label: 'Dispensed', icon: <Check size={11} aria-hidden="true" /> },
     PICKED_UP: {
-      tone: 'low',
+      tone: 'mint',
       label: 'Picked up',
       icon: <CheckCircle2 size={11} aria-hidden="true" />,
     },

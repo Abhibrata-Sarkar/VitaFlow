@@ -13,7 +13,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { EditorialPage } from '../../motion/primitives';
-import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../../ui';
+import { Badge, Banner, Button, EmptyState, Spinner } from '../../ui';
 import { formatInrPaise } from '../../hooks/usePharmacyCheckout';
 import { authApi, pharmacyCommerceApi } from '../../services/api';
 import { getMedicineImage, handleMedicineImageError } from '../../utils/medicineMedia';
@@ -129,10 +129,28 @@ export const PharmacyCartPage: React.FC = () => {
 
   return (
     <EditorialPage className={styles.page}>
-      <button type="button" className={styles.backBtn} onClick={() => navigate('/store')}>
-        <ArrowLeft size={15} aria-hidden="true" />
-        <span>Continue Shopping</span>
-      </button>
+      <header className={styles.headerBand}>
+        <button type="button" className={styles.backBtn} onClick={() => navigate('/store')}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Continue Shopping</span>
+        </button>
+
+        <div className={styles.headerRow}>
+          <div>
+            <h1 className={styles.title}>Shopping Cart</h1>
+            <p className={styles.subtitle}>
+              Review your selected medicines and proceed to secure checkout.
+            </p>
+          </div>
+
+          {cart && cart.items.length > 0 && (
+            <Button variant="dangerSoft" size="sm" onClick={() => setConfirmClearOpen(true)}>
+              <Trash2 size={14} aria-hidden="true" />
+              <span>Clear Cart</span>
+            </Button>
+          )}
+        </div>
+      </header>
 
       {banner && (
         <Banner tone="success" className={styles.bannerSpacing}>
@@ -140,135 +158,127 @@ export const PharmacyCartPage: React.FC = () => {
         </Banner>
       )}
 
-      <div className={styles.headerRow}>
-        <div>
-          <h1 className={styles.title}>Shopping Cart</h1>
-          <p className={styles.subtitle}>
-            Review your selected medicines and proceed to secure checkout.
-          </p>
-        </div>
-
-        {cart && cart.items.length > 0 && (
-          <Button variant="dangerSoft" size="sm" onClick={() => setConfirmClearOpen(true)}>
-            <Trash2 size={14} aria-hidden="true" />
-            <span>Clear Cart</span>
-          </Button>
-        )}
-      </div>
-
       {loading ? (
         <div className={styles.loadingWrap}>
           <Spinner size={20} label="Loading your cart..." />
         </div>
       ) : error ? (
-        <Banner tone="danger" title="Could not load cart">
-          {error}
-        </Banner>
+        <div className={styles.bannerSpacing}>
+          <Banner tone="danger" title="Could not load cart">
+            {error}
+          </Banner>
+        </div>
       ) : !cart || cart.items.length === 0 ? (
-        <EmptyState
-          icon={<ShoppingCart size={28} aria-hidden="true" />}
-          title="Your cart is empty"
-          description="You haven't added any medicines yet. Explore our range of authentic pharmaceuticals and healthcare essentials."
-          action={
-            <Button variant="primary" size="lg" onClick={() => navigate('/store')}>
-              Browse Pharmacy Store
-            </Button>
-          }
-        />
+        <div className={styles.emptySlot}>
+          <EmptyState
+            icon={<ShoppingCart size={28} aria-hidden="true" />}
+            title="Your cart is empty"
+            description="You haven't added any medicines yet. Explore our range of authentic pharmaceuticals and healthcare essentials."
+            action={
+              <Button variant="obsidian" size="lg" onClick={() => navigate('/store')}>
+                Browse Pharmacy Store
+              </Button>
+            }
+          />
+        </div>
       ) : (
         <div className={styles.layout}>
           <div className={styles.itemsColumn}>
             {cart.hasPrescriptionItems && (
-              <Banner tone="warning" title="Prescription Required Items">
-                Your cart contains prescription medications. You will be asked to select a
-                doctor-signed prescription during checkout.
-              </Banner>
+              <div className={styles.rxNotice}>
+                <Banner tone="warning" title="Prescription Required Items">
+                  Your cart contains prescription medications. You will be asked to select a
+                  doctor-signed prescription during checkout.
+                </Banner>
+              </div>
             )}
 
-            {cart.items.map((item) => {
-              const isUpdating = updatingId === item.id;
-              return (
-                <Card key={item.id} padding="md" className={styles.itemCard}>
-                  <img
-                    src={getMedicineImage(item)}
-                    alt={item.medicineName}
-                    className={styles.itemImg}
-                    onError={handleMedicineImageError}
-                  />
+            <div className={styles.itemsList}>
+              {cart.items.map((item) => {
+                const isUpdating = updatingId === item.id;
+                return (
+                  <div key={item.id} className={styles.itemRow}>
+                    <img
+                      src={getMedicineImage(item)}
+                      alt={item.medicineName}
+                      className={styles.itemImg}
+                      onError={handleMedicineImageError}
+                    />
 
-                  <div className={styles.itemInfo}>
-                    <div className={styles.itemTitleRow}>
-                      <h4 className={styles.itemName}>{item.medicineName}</h4>
-                      {item.requiresPrescription && (
-                        <Badge
-                          tone="moderate"
-                          mono
-                          icon={<FileText size={11} aria-hidden="true" />}
-                        >
-                          Rx
-                        </Badge>
-                      )}
+                    <div className={styles.itemInfo}>
+                      <div className={styles.itemTitleRow}>
+                        <h4 className={styles.itemName}>{item.medicineName}</h4>
+                        {item.requiresPrescription && (
+                          <Badge
+                            tone="moderate"
+                            mono
+                            icon={<FileText size={11} aria-hidden="true" />}
+                          >
+                            Rx
+                          </Badge>
+                        )}
+                      </div>
+                      <p className={styles.itemMfg}>By {item.manufacturer}</p>
+                      <div className={styles.unitPriceRow}>
+                        <span className={styles.unitPrice}>
+                          {formatInrPaise(item.effectivePricePaise)}
+                        </span>
+                        {item.discountedPricePaise && item.discountedPricePaise < item.pricePaise && (
+                          <span className={styles.unitMrp}>{formatInrPaise(item.pricePaise)}</span>
+                        )}
+                        <span className={styles.unitSuffix}>/ unit</span>
+                      </div>
                     </div>
-                    <p className={styles.itemMfg}>By {item.manufacturer}</p>
-                    <div className={styles.unitPriceRow}>
-                      <span className={styles.unitPrice}>
-                        {formatInrPaise(item.effectivePricePaise)}
+
+                    <div className={styles.qtyStepper}>
+                      <button
+                        type="button"
+                        aria-label={`Decrease quantity for ${item.medicineName}`}
+                        className={styles.qtyBtn}
+                        onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
+                        disabled={isUpdating}
+                      >
+                        <Minus size={13} aria-hidden="true" />
+                      </button>
+                      <span className={styles.qtyValue}>
+                        {isUpdating ? (
+                          <Loader2 size={12} className="animate-spin" aria-hidden="true" />
+                        ) : (
+                          item.quantity
+                        )}
                       </span>
-                      {item.discountedPricePaise && item.discountedPricePaise < item.pricePaise && (
-                        <span className={styles.unitMrp}>{formatInrPaise(item.pricePaise)}</span>
-                      )}
-                      <span className={styles.unitSuffix}>/ unit</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase quantity for ${item.medicineName}`}
+                        className={styles.qtyBtn}
+                        onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
+                        disabled={isUpdating || item.quantity >= item.availableStock}
+                      >
+                        <Plus size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className={styles.itemTotalCol}>
+                      <div className={styles.itemTotal}>{formatInrPaise(item.itemTotalPaise)}</div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(item.id)}
+                        disabled={isUpdating}
+                        className={styles.removeBtn}
+                        title="Remove item"
+                        aria-label={`Remove ${item.medicineName}`}
+                      >
+                        <Trash2 size={15} aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className={styles.qtyStepper}>
-                    <button
-                      type="button"
-                      aria-label={`Decrease quantity for ${item.medicineName}`}
-                      className={styles.qtyBtn}
-                      onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
-                      disabled={isUpdating}
-                    >
-                      <Minus size={13} aria-hidden="true" />
-                    </button>
-                    <span className={styles.qtyValue}>
-                      {isUpdating ? (
-                        <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-                      ) : (
-                        item.quantity
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Increase quantity for ${item.medicineName}`}
-                      className={styles.qtyBtn}
-                      onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
-                      disabled={isUpdating || item.quantity >= item.availableStock}
-                    >
-                      <Plus size={13} aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div className={styles.itemTotalCol}>
-                    <div className={styles.itemTotal}>{formatInrPaise(item.itemTotalPaise)}</div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveItem(item.id)}
-                      disabled={isUpdating}
-                      className={styles.removeBtn}
-                      title="Remove item"
-                      aria-label={`Remove ${item.medicineName}`}
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                </Card>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           <aside className={styles.summaryCol} aria-label="Order summary">
-            <Card padding="lg" elevated>
+            <div className={styles.summaryInner}>
               <h3 className={styles.summaryTitle}>Order Summary</h3>
 
               <div className={styles.deliveryTracker}>
@@ -326,7 +336,7 @@ export const PharmacyCartPage: React.FC = () => {
               </div>
 
               <Button
-                variant="primary"
+                variant="obsidian"
                 size="lg"
                 fullWidth
                 onClick={() => navigate('/checkout')}
@@ -339,7 +349,7 @@ export const PharmacyCartPage: React.FC = () => {
                 <ShieldCheck size={14} aria-hidden="true" />
                 <span>Secure 256-bit encrypted checkout</span>
               </div>
-            </Card>
+            </div>
           </aside>
         </div>
       )}

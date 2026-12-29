@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { EditorialPage } from '../../motion/primitives';
 import { CALM_SPRING } from '../../motion/springs';
-import { Badge, Banner, Button, Card, Input, Spinner, Stepper, type StepItem } from '../../ui';
+import { Badge, Banner, Button, Input, Spinner, Stepper, type StepItem } from '../../ui';
 import { formatInrPaise, usePharmacyCheckout } from '../../hooks/usePharmacyCheckout';
 import { getMedicineImage, handleMedicineImageError } from '../../utils/medicineMedia';
 import styles from './PharmacyCheckoutPage.module.css';
@@ -75,86 +75,81 @@ export const PharmacyCheckoutPage: React.FC = () => {
   if (confirmedOrder) {
     return (
       <EditorialPage className={styles.page}>
-        <div className={styles.confirmedWrap}>
-          <div className={styles.stepperWrap}>
-            <Stepper steps={steps} currentIndex={steps.length - 1} />
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={CALM_SPRING}
-          >
-            <Card padding="lg" elevated className={styles.confirmedCard}>
-              <div className={styles.confirmedIcon}>
-                <CheckCircle2 size={30} aria-hidden="true" />
-              </div>
-
-              <h1 className={styles.confirmedTitle}>Order Placed Successfully</h1>
-              <p className={styles.confirmedSubtitle}>
-                Thank you for ordering with VitaFlow Pharmacy. Your medicines are being verified and
-                prepared for dispatch.
-              </p>
-
-              <div className={styles.receiptBox}>
-                <div className={styles.receiptRow}>
-                  <span className={styles.receiptLabel}>Order Number</span>
-                  <span className={styles.receiptMono}>{confirmedOrder.orderNumber}</span>
-                </div>
-
-                <div className={styles.receiptRow}>
-                  <span className={styles.receiptLabel}>Payment Status</span>
-                  <Badge
-                    tone="low"
-                    mono
-                    icon={<CheckCircle2 size={12} aria-hidden="true" />}
-                  >
-                    {confirmedOrder.paymentStatus}
-                  </Badge>
-                </div>
-
-                <div className={styles.receiptRow}>
-                  <span className={styles.receiptLabel}>Delivery To</span>
-                  <span className={styles.receiptValue}>
-                    {confirmedOrder.deliveryName}
-                    <br />
-                    {confirmedOrder.deliveryStreet}, {confirmedOrder.deliveryCity},{' '}
-                    {confirmedOrder.deliveryPincode}
-                  </span>
-                </div>
-
-                <div className={styles.receiptRow}>
-                  <span className={styles.receiptLabel}>Total Amount Paid</span>
-                  <span className={styles.receiptTotal}>
-                    {formatInrPaise(confirmedOrder.totalPaise)}
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.confirmedActions}>
-                <Button variant="primary" size="lg" onClick={() => navigate('/orders/pharmacy')}>
-                  <ShoppingBag size={16} aria-hidden="true" />
-                  <span>View My Orders</span>
-                </Button>
-                <Button variant="secondary" size="lg" onClick={() => navigate('/store')}>
-                  Back to Store
-                </Button>
-              </div>
-            </Card>
-          </motion.div>
+        <div className={styles.stepperWrap}>
+          <Stepper steps={steps} currentIndex={steps.length - 1} />
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={CALM_SPRING}
+          className={styles.confirmedBand}
+        >
+          <div className={styles.confirmedInner}>
+            <div className={styles.confirmedIcon}>
+              <CheckCircle2 size={28} aria-hidden="true" />
+            </div>
+
+            <h1 className={styles.confirmedTitle}>Order Placed Successfully</h1>
+            <p className={styles.confirmedSubtitle}>
+              Thank you for ordering with VitaFlow Pharmacy. Your medicines are being verified and
+              prepared for dispatch.
+            </p>
+
+            <div className={styles.receiptList}>
+              <div className={styles.receiptRow}>
+                <span className={styles.receiptLabel}>Order Number</span>
+                <span className={styles.receiptMono}>{confirmedOrder.orderNumber}</span>
+              </div>
+
+              <div className={styles.receiptRow}>
+                <span className={styles.receiptLabel}>Payment Status</span>
+                <Badge tone="mint" mono icon={<CheckCircle2 size={12} aria-hidden="true" />}>
+                  {confirmedOrder.paymentStatus}
+                </Badge>
+              </div>
+
+              <div className={styles.receiptRow}>
+                <span className={styles.receiptLabel}>Delivery To</span>
+                <span className={styles.receiptValue}>
+                  {confirmedOrder.deliveryName}
+                  <br />
+                  {confirmedOrder.deliveryStreet}, {confirmedOrder.deliveryCity},{' '}
+                  {confirmedOrder.deliveryPincode}
+                </span>
+              </div>
+
+              <div className={styles.receiptRow}>
+                <span className={styles.receiptLabel}>Total Amount Paid</span>
+                <span className={styles.receiptTotal}>
+                  {formatInrPaise(confirmedOrder.totalPaise)}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.confirmedActions}>
+              <Button variant="obsidian" size="lg" onClick={() => navigate('/orders/pharmacy')}>
+                <ShoppingBag size={16} aria-hidden="true" />
+                <span>View My Orders</span>
+              </Button>
+              <Button variant="secondary" size="lg" onClick={() => navigate('/store')}>
+                Back to Store
+              </Button>
+            </div>
+          </div>
+        </motion.div>
       </EditorialPage>
     );
   }
 
   return (
     <EditorialPage className={styles.page}>
-      <button type="button" className={styles.backBtn} onClick={() => navigate('/cart')}>
-        <ArrowLeft size={15} aria-hidden="true" />
-        <span>Back to Cart</span>
-      </button>
+      <header className={styles.headerBand}>
+        <button type="button" className={styles.backBtn} onClick={() => navigate('/cart')}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Back to Cart</span>
+        </button>
 
-      <header className={styles.header}>
         <h1 className={styles.title}>Checkout &amp; Payment</h1>
         <p className={styles.subtitle}>
           Enter your shipping details and complete payment through secure Razorpay.
@@ -179,7 +174,7 @@ export const PharmacyCheckoutPage: React.FC = () => {
         <form onSubmit={(e) => handlePlaceOrder(e, false)} className={styles.layout}>
           <div className={styles.leftCol}>
             {/* Delivery address */}
-            <Card padding="lg">
+            <section className={styles.sectionBlock}>
               <div className={styles.sectionHeader}>
                 <span className={styles.sectionIcon}>
                   <MapPin size={16} aria-hidden="true" />
@@ -247,11 +242,11 @@ export const PharmacyCheckoutPage: React.FC = () => {
                   placeholder="Leave at security gate"
                 />
               </div>
-            </Card>
+            </section>
 
             {/* Prescription selection */}
             {cart?.hasPrescriptionItems && (
-              <Card padding="lg" className={styles.rxCard}>
+              <section className={styles.sectionBlock}>
                 <div className={styles.sectionHeader}>
                   <span className={`${styles.sectionIcon} ${styles.sectionIconWarn}`.trim()}>
                     <FileText size={16} aria-hidden="true" />
@@ -273,7 +268,7 @@ export const PharmacyCheckoutPage: React.FC = () => {
                       Sandbox Testing Waiver Active: You can complete test checkout directly, or book
                       a consultation with a specialist doctor.
                     </p>
-                    <Button variant="primary" size="sm" onClick={() => navigate('/book')}>
+                    <Button variant="obsidian" size="sm" onClick={() => navigate('/book')}>
                       Book a Doctor Consultation
                     </Button>
                   </div>
@@ -307,7 +302,7 @@ export const PharmacyCheckoutPage: React.FC = () => {
                               </div>
                             </div>
                           </div>
-                          <Badge tone="accent" mono>
+                          <Badge tone="mint" mono>
                             VERIFIED
                           </Badge>
                         </button>
@@ -315,31 +310,24 @@ export const PharmacyCheckoutPage: React.FC = () => {
                     })}
                   </div>
                 )}
-              </Card>
+              </section>
             )}
           </div>
 
-          {/* Order summary & payment actions */}
+          {/* Sticky Matte Obsidian cost breakdown */}
           <aside className={styles.summaryCol} aria-label="Order summary and payment">
-            <Card padding="lg" elevated>
+            <div className={styles.summaryInner}>
               <h3 className={styles.summaryTitle}>Order Items ({cart?.totalItemsCount})</h3>
 
               <div className={styles.orderItemList}>
                 {cart?.items.map((item) => (
                   <div key={item.id} className={styles.orderItemRow}>
-                    <div className={styles.orderItemLeft} style={{ alignItems: 'center', gap: 10 }}>
+                    <div className={styles.orderItemLeft}>
                       <img
                         src={getMedicineImage(item)}
                         alt={item.medicineName}
                         onError={handleMedicineImageError}
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 8,
-                          objectFit: 'cover',
-                          backgroundColor: '#F2F5F9',
-                          flexShrink: 0,
-                        }}
+                        className={styles.orderThumb}
                       />
                       <span className={styles.orderItemQty}>{item.quantity}×</span>
                       <span className={styles.orderItemName}>{item.medicineName}</span>
@@ -384,41 +372,36 @@ export const PharmacyCheckoutPage: React.FC = () => {
               </div>
 
               <div className={styles.actionStack}>
-                <Button
+                <button
                   type="submit"
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  loading={submitting}
-                  disabled={requiresPrescriptionSelection}
+                  className={styles.payPrimaryBtn}
+                  disabled={submitting || requiresPrescriptionSelection}
                 >
-                  {!submitting && <CreditCard size={16} aria-hidden="true" />}
+                  <CreditCard size={16} aria-hidden="true" />
                   <span>
                     {submitting
                       ? 'Processing Payment...'
                       : `Pay with Razorpay (${formatInrPaise(cart?.totalPaise)})`}
                   </span>
-                </Button>
+                </button>
 
-                <Button
+                <button
                   type="button"
-                  variant="secondary"
-                  size="md"
-                  fullWidth
+                  className={styles.paySandboxBtn}
                   disabled={submitting}
                   onClick={() => handlePlaceOrder(undefined, true)}
                   title="Complete instant sandbox payment without external gateway"
                 >
                   <Zap size={15} aria-hidden="true" />
                   <span>Instant Test / Sandbox Payment</span>
-                </Button>
+                </button>
               </div>
 
               <div className={styles.secureNote}>
                 <ShieldCheck size={14} aria-hidden="true" />
                 <span>Razorpay official payments &amp; signature verification</span>
               </div>
-            </Card>
+            </div>
           </aside>
         </form>
       )}

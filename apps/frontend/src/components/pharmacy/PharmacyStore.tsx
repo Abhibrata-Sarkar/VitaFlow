@@ -171,11 +171,11 @@ export const PharmacyStore: React.FC = () => {
             <span className={styles.heroCartMeta}>
               {cartItemCount} {cartItemCount === 1 ? 'item' : 'items'} in your bag
             </span>
-            <Button variant="primary" size="md" onClick={() => navigate('/cart')}>
+            <button type="button" className={styles.heroCartBtn} onClick={() => navigate('/cart')}>
               <ShoppingCart size={16} aria-hidden="true" />
               <span>View Cart ({cartItemCount})</span>
               <span className={styles.heroCartPrice}>{formatInrPaise(cart?.totalPaise)}</span>
-            </Button>
+            </button>
           </div>
         )}
       </section>
@@ -260,9 +260,9 @@ export const PharmacyStore: React.FC = () => {
       {/* Medicines grid */}
       {loading ? (
         <div className={styles.grid} aria-busy="true" aria-label="Loading medicines">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className={styles.skeletonCard}>
-              <Skeleton height={164} radius={0} />
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div key={idx} className={styles.skeletonTile}>
+              <Skeleton height={210} radius={20} />
               <div className={styles.skeletonBody}>
                 <Skeleton width="40%" height={12} />
                 <Skeleton width="80%" height={18} />
@@ -273,27 +273,31 @@ export const PharmacyStore: React.FC = () => {
           ))}
         </div>
       ) : error ? (
-        <Banner tone="danger" title="Unable to load catalog">
-          {error}
-        </Banner>
+        <div className={styles.bannerSlot}>
+          <Banner tone="danger" title="Unable to load catalog">
+            {error}
+          </Banner>
+        </div>
       ) : medicines.length === 0 ? (
-        <EmptyState
-          icon={<Pill size={28} aria-hidden="true" />}
-          title="No medicines found"
-          description="Try adjusting your search query or selecting a different category."
-          action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory(null);
-                setRxFilter('ALL');
-              }}
-            >
-              Clear All Filters
-            </Button>
-          }
-        />
+        <div className={styles.emptySlot}>
+          <EmptyState
+            icon={<Pill size={28} aria-hidden="true" />}
+            title="No medicines found"
+            description="Try adjusting your search query or selecting a different category."
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory(null);
+                  setRxFilter('ALL');
+                }}
+              >
+                Clear All Filters
+              </Button>
+            }
+          />
+        </div>
       ) : (
         <div className={styles.grid}>
           {medicines.map((med, idx) => {
@@ -310,8 +314,8 @@ export const PharmacyStore: React.FC = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...CALM_SPRING, delay: Math.min(idx * 0.025, 0.25) }}
-                whileHover={{ y: -2 }}
-                className={styles.card}
+                whileHover={{ y: -3 }}
+                className={styles.tile}
               >
                 <div
                   className={styles.imageWrap}
@@ -338,7 +342,7 @@ export const PharmacyStore: React.FC = () => {
                         Rx Required
                       </Badge>
                     ) : (
-                      <Badge tone="accent" mono>
+                      <Badge tone="ice" mono>
                         OTC
                       </Badge>
                     )}
@@ -361,7 +365,7 @@ export const PharmacyStore: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={styles.cardBody}>
+                <div className={styles.tileBody}>
                   <span className={styles.categoryEyebrow}>
                     {med.categoryName || 'General Health'}
                   </span>
@@ -385,7 +389,7 @@ export const PharmacyStore: React.FC = () => {
                     </p>
                   )}
 
-                  <div className={styles.cardFooter}>
+                  <div className={styles.tileFooter}>
                     <div className={styles.priceBlock}>
                       <div className={styles.priceRow}>
                         <span className={styles.price}>{formatInrPaise(effectivePrice)}</span>
@@ -396,7 +400,7 @@ export const PharmacyStore: React.FC = () => {
                       <span className={styles.taxNote}>Inclusive of taxes</span>
                     </div>
 
-                    <div className={styles.cardActions}>
+                    <div className={styles.tileActions}>
                       <Button
                         variant="secondary"
                         size="sm"
@@ -412,7 +416,7 @@ export const PharmacyStore: React.FC = () => {
                       </Button>
 
                       <Button
-                        variant="primary"
+                        variant="obsidian"
                         size="sm"
                         loading={isAdding}
                         disabled={isOutOfStock}
@@ -430,39 +434,41 @@ export const PharmacyStore: React.FC = () => {
         </div>
       )}
 
-      {/* Floating bottom cart pill */}
+      {/* Floating bottom-center Obsidian cart bar */}
       <AnimatePresence>
         {cartItemCount > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={CALM_SPRING}
-            className={styles.floatingCartBar}
-          >
-            <div className={styles.floatingCartInfo}>
-              <span className={styles.floatingCartIcon}>
-                <ShoppingCart size={17} aria-hidden="true" />
-              </span>
-              <div>
-                <div className={styles.floatingCartTitle}>
-                  {cartItemCount} {cartItemCount === 1 ? 'item' : 'items'} in cart
-                </div>
-                <div className={styles.floatingCartTotal}>
-                  Total: {formatInrPaise(cart?.totalPaise)}
+          <div className={styles.floatingCartAnchor}>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              transition={CALM_SPRING}
+              className={styles.floatingCartBar}
+            >
+              <div className={styles.floatingCartInfo}>
+                <span className={styles.floatingCartIcon}>
+                  <ShoppingCart size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <div className={styles.floatingCartTitle}>
+                    {cartItemCount} {cartItemCount === 1 ? 'item' : 'items'} in cart
+                  </div>
+                  <div className={styles.floatingCartTotal}>
+                    Total: {formatInrPaise(cart?.totalPaise)}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => navigate('/cart')}
-              className={styles.floatingCartBtn}
-            >
-              <span>View Cart</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          </motion.div>
+              <button
+                type="button"
+                onClick={() => navigate('/cart')}
+                className={styles.floatingCartBtn}
+              >
+                <span>View Cart</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -564,7 +570,7 @@ export const PharmacyStore: React.FC = () => {
                   </div>
 
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     fullWidth
                     loading={addingId === selectedMedicine.id}
                     disabled={selectedMedicine.stockQuantity <= 0}
