@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../services/api';
 import type { AdminAnalyticsData } from '../types';
-import { Badge, Banner, Button, Card, Spinner, type BadgeTone } from '../ui';
+import { SlidingTabs } from '../motion/primitives';
+import { Badge, Banner, Button, Spinner, type BadgeTone } from '../ui';
 import styles from './AdminAnalyticsPanel.module.css';
 
 export const AdminAnalyticsPanel: React.FC = () => {
@@ -94,16 +95,16 @@ export const AdminAnalyticsPanel: React.FC = () => {
 
   const donutCircumference = 2 * Math.PI * 46;
   const segments = [
-    { label: 'Completed', count: completedCnt, color: '#0F5C52' },
-    { label: 'Active / Booked', count: activeCnt, color: '#5C7E77' },
-    { label: 'Cancelled', count: cancelledCnt, color: '#B91C1C' },
-    { label: 'No-Show', count: noShowCnt, color: '#B45309' },
+    { label: 'Completed', count: completedCnt, color: '#0F766E' },
+    { label: 'Active / Booked', count: activeCnt, color: '#547C91' },
+    { label: 'Cancelled', count: cancelledCnt, color: '#DC2626' },
+    { label: 'No-Show', count: noShowCnt, color: '#D97706' },
   ];
   let cumulativeOffset = 0;
 
   return (
     <div className={styles.stack}>
-      <Card className={styles.card}>
+      <section className={styles.exportBand}>
         <div className={styles.exportHead}>
           <div>
             <div className={styles.cardTitleRow}>
@@ -151,7 +152,7 @@ export const AdminAnalyticsPanel: React.FC = () => {
             </select>
 
             <Button
-              variant="primary"
+              variant="obsidian"
               size="sm"
               loading={exportingType === 'appointments'}
               disabled={exportingType !== null && exportingType !== 'appointments'}
@@ -162,7 +163,7 @@ export const AdminAnalyticsPanel: React.FC = () => {
             </Button>
 
             <Button
-              variant="soft"
+              variant="secondary"
               size="sm"
               loading={exportingType === 'transactions'}
               disabled={exportingType !== null && exportingType !== 'transactions'}
@@ -174,22 +175,22 @@ export const AdminAnalyticsPanel: React.FC = () => {
           </div>
         </div>
 
-        {exportError && (
-          <Banner tone="danger" className={styles.exportError}>
-            {exportError}
-          </Banner>
-        )}
-      </Card>
+        {exportError && <Banner tone="danger">{exportError}</Banner>}
+      </section>
 
-      {error && <Banner tone="danger">{error}</Banner>}
+      {error && (
+        <div className={styles.bannerSlot}>
+          <Banner tone="danger">{error}</Banner>
+        </div>
+      )}
 
       {loading ? (
-        <Card className={styles.centerLoad}>
+        <div className={styles.centerLoad}>
           <Spinner label="Loading clinical & revenue analytics…" />
-        </Card>
+        </div>
       ) : (
         <>
-          <Card className={styles.card}>
+          <section className={styles.revenueBand}>
             <div className={styles.chartHead}>
               <div>
                 <div className={styles.cardTitleRow}>
@@ -212,18 +213,18 @@ export const AdminAnalyticsPanel: React.FC = () => {
                 </div>
               </div>
 
-              <div className={styles.windowBtns}>
-                {[3, 6, 12].map((m) => (
-                  <Button
-                    key={m}
-                    variant={months === m ? 'primary' : 'secondary'}
-                    size="sm"
-                    onClick={() => setMonths(m)}
-                  >
-                    {m}M
-                  </Button>
-                ))}
-              </div>
+              <SlidingTabs
+                items={[
+                  { id: '3' as const, label: '3M' },
+                  { id: '6' as const, label: '6M' },
+                  { id: '12' as const, label: '12M' },
+                ]}
+                activeId={String(months) as '3' | '6' | '12'}
+                onChange={(v) => setMonths(Number(v))}
+                layoutId="admin-analytics-window"
+                compact
+                ariaLabel="Analytics time window"
+              />
             </div>
 
             <div className={styles.barsStage}>
@@ -266,18 +267,18 @@ export const AdminAnalyticsPanel: React.FC = () => {
 
             <div className={styles.legendRow}>
               <span className={styles.legendItem}>
-                <span className={styles.legendSwatch} style={{ background: '#0F5C52' }} />
+                <span className={styles.legendSwatch} style={{ background: '#14171E' }} />
                 Gross Revenue
               </span>
               <span className={styles.legendItem}>
-                <span className={styles.legendSwatch} style={{ background: '#D89B9B' }} />
+                <span className={styles.legendSwatch} style={{ background: '#E5A4A4' }} />
                 Refunds Issued
               </span>
             </div>
-          </Card>
+          </section>
 
           <div className={styles.lowerGrid}>
-            <Card className={styles.card}>
+            <section className={styles.lowerCol}>
               <div className={styles.cardTitleRow}>
                 <BarChart3 size={17} className={styles.cardIcon} aria-hidden="true" />
                 <h2 className={styles.cardTitle}>Top Specialties by Volume &amp; Revenue</h2>
@@ -313,9 +314,9 @@ export const AdminAnalyticsPanel: React.FC = () => {
                   })}
                 </div>
               )}
-            </Card>
+            </section>
 
-            <Card className={styles.card}>
+            <section className={styles.lowerCol}>
               <div className={styles.cardTitleRow}>
                 <PieChart size={17} className={styles.cardIcon} aria-hidden="true" />
                 <h2 className={styles.cardTitle}>Cancellation &amp; No-Show Audit Metrics</h2>
@@ -328,7 +329,7 @@ export const AdminAnalyticsPanel: React.FC = () => {
                   viewBox="0 0 124 124"
                   aria-label="Appointment outcome donut chart"
                 >
-                  <circle cx="62" cy="62" r="46" fill="none" stroke="#EFECE6" strokeWidth="14" />
+                  <circle cx="62" cy="62" r="46" fill="none" stroke="#E6ECF2" strokeWidth="14" />
                   {totalAppts > 0 &&
                     segments.map((seg) => {
                       if (seg.count <= 0) return null;
@@ -363,33 +364,33 @@ export const AdminAnalyticsPanel: React.FC = () => {
                     label="Completion Rate"
                     rate={`${cancelMetrics?.completionRatePct ?? 0}%`}
                     count={completedCnt}
-                    dot="#0F5C52"
-                    tone="low"
+                    dot="#0F766E"
+                    tone="mint"
                   />
                   <MetricRateRow
                     label="Cancellation Rate"
                     rate={`${cancelMetrics?.cancellationRatePct ?? 0}%`}
                     count={cancelledCnt}
-                    dot="#B91C1C"
+                    dot="#DC2626"
                     tone="high"
                   />
                   <MetricRateRow
                     label="No-Show Rate"
                     rate={`${cancelMetrics?.noShowRatePct ?? 0}%`}
                     count={noShowCnt}
-                    dot="#B45309"
+                    dot="#D97706"
                     tone="moderate"
                   />
                   <MetricRateRow
                     label="Booked / Active"
                     rate={`${totalAppts > 0 ? Math.round((activeCnt / totalAppts) * 1000) / 10 : 0}%`}
                     count={activeCnt}
-                    dot="#5C7E77"
+                    dot="#547C91"
                     tone="accent"
                   />
                 </div>
               </div>
-            </Card>
+            </section>
           </div>
         </>
       )}

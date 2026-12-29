@@ -22,7 +22,8 @@ import {
   type ScheduleTemplate,
 } from '../types';
 import { EditorialPage } from '../motion/primitives';
-import { Badge, Banner, Button, Card, Input, Select, Spinner, Textarea } from '../ui';
+import { Badge, Banner, Button, Input, Select, Spinner, Textarea } from '../ui';
+import { DoctorPortrait } from './DoctorPortrait';
 import styles from './DoctorProfile.module.css';
 
 type Draft = {
@@ -307,331 +308,385 @@ export const DoctorProfile: React.FC = () => {
 
   return (
     <EditorialPage className={styles.page}>
-      <div className={styles.backRow}>
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          Back
-        </Button>
-      </div>
-
-      <h1 className={styles.title}>Doctor profile</h1>
-      <p className={styles.subtitle}>Your details, verification status and weekly schedule.</p>
-
-      <StatusCard me={me} onResubmit={handleResubmit} saving={saving} />
-
-      {banner && (
-        <Banner tone="success" className={styles.bannerGap}>
-          {banner}
-        </Banner>
-      )}
-      {error && (
-        <Banner tone="danger" className={styles.bannerGap}>
-          {error}
-        </Banner>
-      )}
-
-      <Card className={styles.sectionCard}>
-        <h2 className={styles.sectionTitle}>
-          <UserCircle2 size={17} className={styles.sectionIcon} aria-hidden="true" />
-          About you
-        </h2>
-
-        <div className={styles.twoCol}>
-          <Input
-            label="Full name"
-            value={draft.fullName}
-            onChange={(e) => setField('fullName', e.target.value)}
-            disabled={readOnly}
-          />
-          <Input
-            label="Medical registration number"
-            value={draft.registrationNumber}
-            onChange={(e) => setField('registrationNumber', e.target.value)}
-            disabled={readOnly}
-          />
-        </div>
-
-        <div className={styles.twoCol}>
-          <div>
-            <label className={styles.fieldLabel}>Specialty</label>
-            <Select
-              value={draft.specialty}
-              onChange={(v) => setField('specialty', v)}
-              options={specialtyOptions}
-              disabled={readOnly}
-              placeholder="Select specialty"
-            />
-          </div>
-          <Input
-            label="Hospital / clinic name"
-            value={draft.hospitalName}
-            onChange={(e) => setField('hospitalName', e.target.value)}
-            disabled={readOnly}
-          />
-        </div>
-
-        <div className={styles.twoCol}>
-          <Input
-            label="Years of experience"
-            type="number"
-            value={draft.yearsExperience}
-            onChange={(e) => setField('yearsExperience', e.target.value)}
-            disabled={readOnly}
-          />
-          <Input
-            label="Consultation fee (₹)"
-            type="number"
-            value={draft.consultationFee}
-            onChange={(e) => setField('consultationFee', e.target.value)}
-            disabled={readOnly}
-          />
-        </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <Input
-            label="Languages spoken (comma separated)"
-            value={draft.languages}
-            onChange={(e) => setField('languages', e.target.value)}
-            disabled={readOnly}
-          />
-        </div>
-
-        <Textarea
-          label="Short bio"
-          value={draft.bio}
-          onChange={(e) => setField('bio', e.target.value)}
-          rows={4}
-          disabled={readOnly}
-          placeholder="A paragraph about your training, interests and approach to care."
-        />
-
-        <div className={styles.cardFooterRight}>
-          <Button
-            variant="primary"
-            loading={saving}
-            disabled={readOnly}
-            onClick={handleSaveProfile}
-          >
-            <Save size={14} aria-hidden="true" />
-            Save profile
-          </Button>
-        </div>
-      </Card>
-
-      <Card className={styles.sectionCard}>
-        <h2 className={styles.sectionTitle}>
-          <Calendar size={17} className={styles.sectionIcon} aria-hidden="true" />
-          Weekly availability
-        </h2>
-        <p className={styles.sectionDesc}>
-          Add one row per block of time you see patients. Saving replaces all future open slots
-          with slots matching only these days and hours for the next 30 days.
-        </p>
-
-        {schedule.length === 0 ? (
-          <div className={styles.emptyDash}>
-            <strong>You have no availability yet.</strong>
-            <br />
-            Patients can&apos;t book you until you add at least one weekly block below and save.
-          </div>
-        ) : (
-          <div className={styles.scheduleList}>
-            {schedule.map((row, i) => {
-              const rowErr = rowValidationErrors[i];
-              return (
-                <div
-                  key={i}
-                  className={`${styles.scheduleRowCard} ${rowErr ? styles.scheduleRowErr : ''}`.trim()}
-                >
-                  <div className={styles.scheduleGrid}>
-                    <Select
-                      value={String(row.dayOfWeek)}
-                      onChange={(v) => updateRow(i, { dayOfWeek: Number(v) })}
-                      options={DAY_LABELS.map((d, idx) => ({ value: String(idx + 1), label: d }))}
-                      disabled={readOnly}
-                    />
-                    <input
-                      type="time"
-                      aria-label="Start time"
-                      value={row.startTime.slice(0, 5)}
-                      disabled={readOnly}
-                      onChange={(e) => {
-                        if (e.target.value) updateRow(i, { startTime: `${e.target.value}:00` });
-                      }}
-                      className={styles.nativeInput}
-                    />
-                    <input
-                      type="time"
-                      aria-label="End time"
-                      value={row.endTime.slice(0, 5)}
-                      disabled={readOnly}
-                      onChange={(e) => {
-                        if (e.target.value) updateRow(i, { endTime: `${e.target.value}:00` });
-                      }}
-                      className={styles.nativeInput}
-                    />
-                    <Select
-                      value={String(row.slotDurationMinutes)}
-                      onChange={(v) => updateRow(i, { slotDurationMinutes: Number(v) })}
-                      options={[15, 20, 30, 45, 60].map((n) => ({
-                        value: String(n),
-                        label: `${n} min`,
-                      }))}
-                      disabled={readOnly}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeRow(i)}
-                      disabled={readOnly}
-                      aria-label="Remove"
-                      className={styles.removeIconBtn}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </button>
-                  </div>
-                  {rowErr && <div className={styles.rowErrorText}>{rowErr}</div>}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {schedule.length > 0 && (
-          <div className={styles.activeDaysHint}>
-            {activeDayLabels.length > 0 ? (
-              <>
-                Patients will only see slots on: <strong>{activeDayLabels.join(', ')}</strong>
-              </>
-            ) : (
-              'Fix the invalid time range(s) above before saving.'
-            )}
-          </div>
-        )}
-
-        {scheduleBanner && (
-          <Banner tone="success" className={styles.bannerGap}>
-            {scheduleBanner}
-          </Banner>
-        )}
-        {scheduleError && (
-          <Banner tone="danger" className={styles.bannerGap}>
-            {scheduleError}
-          </Banner>
-        )}
-
-        <div className={styles.cardFooterSplit}>
-          <Button variant="secondary" size="sm" disabled={readOnly} onClick={addRow}>
-            <Plus size={14} aria-hidden="true" />
-            Add weekly block
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            loading={savingSchedule}
-            disabled={readOnly}
-            onClick={handleSaveSchedule}
-          >
-            <Save size={14} aria-hidden="true" />
-            Save schedule
-          </Button>
-        </div>
-      </Card>
-
-      <Card className={styles.sectionCard}>
-        <h2 className={styles.sectionTitle}>
-          <CalendarClock size={17} className={styles.sectionIcon} aria-hidden="true" />
-          Vacation &amp; Leave Calendar
-        </h2>
-        <p className={styles.sectionDesc}>
-          Mark upcoming vacation or leave days. During leave periods, automatic 30-day slot
-          generation is suppressed and unbooked slots are immediately marked unavailable.
-        </p>
-
-        <div className={styles.leaveFormBox}>
-          <div className={styles.leaveFormTitle}>Schedule New Leave / Out of Office</div>
-          <div className={styles.leaveGrid}>
-            <div>
-              <label className={styles.fieldLabel}>From Date</label>
-              <input
-                type="date"
-                value={leaveStart}
-                min={todayISO}
-                disabled={readOnly || savingLeave}
-                onChange={(e) => setLeaveStart(e.target.value)}
-                className={styles.nativeInput}
-              />
-            </div>
-            <div>
-              <label className={styles.fieldLabel}>To Date</label>
-              <input
-                type="date"
-                value={leaveEnd}
-                min={leaveStart || todayISO}
-                disabled={readOnly || savingLeave}
-                onChange={(e) => setLeaveEnd(e.target.value)}
-                className={styles.nativeInput}
-              />
-            </div>
-            <div>
-              <label className={styles.fieldLabel}>Reason / Notes (Optional)</label>
-              <input
-                type="text"
-                placeholder="e.g., Annual Leave, Medical Conference"
-                value={leaveReason}
-                disabled={readOnly || savingLeave}
-                onChange={(e) => setLeaveReason(e.target.value)}
-                className={styles.nativeInput}
-              />
-            </div>
-            <Button
-              variant="primary"
-              loading={savingLeave}
-              disabled={readOnly || !leaveStart || !leaveEnd}
-              onClick={handleSaveLeave}
-            >
-              <Plus size={14} aria-hidden="true" />
-              Mark Leave
+      <div className={styles.splitShell}>
+        {/* Left Sticky Identity & Verification Rail */}
+        <aside className={styles.profileRail}>
+          <div className={styles.backRow}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+              <ArrowLeft size={15} aria-hidden="true" />
+              Back
             </Button>
           </div>
-        </div>
 
-        <div className={styles.leaveListTitle}>Scheduled Leave Periods ({leaves.length})</div>
-        {leaves.length === 0 ? (
-          <div className={styles.emptyDash}>
-            No leaves scheduled. You are available according to your weekly working hours.
+          <div className={styles.header}>
+            <span className={styles.eyebrow}>Clinician settings</span>
+            <h1 className={styles.title}>Doctor profile</h1>
+            <p className={styles.subtitle}>
+              Your credentials, verification status, weekly availability, and leave calendar.
+            </p>
           </div>
-        ) : (
-          <div className={styles.scheduleList}>
-            {leaves.map((l) => (
-              <div key={l.id} className={styles.leaveRow}>
-                <div className={styles.leaveLeft}>
-                  <Badge tone="high" mono>
-                    ON LEAVE
-                  </Badge>
-                  <div>
-                    <div className={styles.leaveDates}>
-                      {l.startDate} → {l.endDate}
+
+          <div className={styles.identityBlock}>
+            <DoctorPortrait
+              id={me.id || me.fullName}
+              avatarUrl={me.avatarUrl}
+              fullName={me.fullName || 'Doctor'}
+              size={64}
+            />
+            <div>
+              <div className={styles.docName}>{me.fullName || 'Doctor'}</div>
+              <div className={styles.docSpec}>{me.specialty || 'Specialist'}</div>
+            </div>
+          </div>
+
+          <StatusCard me={me} onResubmit={handleResubmit} saving={saving} />
+
+          <div className={styles.railFacts}>
+            <div className={styles.railFactRow}>
+              <span className={styles.railFactLbl}>Registration #</span>
+              <span className={styles.railFactVal}>{me.registrationNumber || 'Pending'}</span>
+            </div>
+            <div className={styles.railFactRow}>
+              <span className={styles.railFactLbl}>Consultation Fee</span>
+              <span className={styles.railFactVal}>
+                {me.consultationFee != null ? `₹${me.consultationFee}` : '—'}
+              </span>
+            </div>
+            <div className={styles.railFactRow}>
+              <span className={styles.railFactLbl}>Experience</span>
+              <span className={styles.railFactVal}>
+                {me.yearsExperience != null ? `${me.yearsExperience} yrs` : '—'}
+              </span>
+            </div>
+            <div className={styles.railFactRow}>
+              <span className={styles.railFactLbl}>Active Days</span>
+              <span className={styles.railFactVal}>
+                {activeDayLabels.length > 0 ? activeDayLabels.join(', ') : 'None'}
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Open Hairline-Divided Form Stage */}
+        <div className={styles.formStage}>
+          {banner && (
+            <Banner tone="success" className={styles.bannerGap}>
+              {banner}
+            </Banner>
+          )}
+          {error && (
+            <Banner tone="danger" className={styles.bannerGap}>
+              {error}
+            </Banner>
+          )}
+
+          <section className={styles.sectionBlock}>
+            <h2 className={styles.sectionTitle}>
+              <UserCircle2 size={18} className={styles.sectionIcon} aria-hidden="true" />
+              About you
+            </h2>
+            <p className={styles.sectionDesc}>
+              Details shown on your public specialist profile and triage recommendations.
+            </p>
+
+            <div className={styles.twoCol}>
+              <Input
+                label="Full name"
+                value={draft.fullName}
+                onChange={(e) => setField('fullName', e.target.value)}
+                disabled={readOnly}
+              />
+              <Input
+                label="Medical registration number"
+                value={draft.registrationNumber}
+                onChange={(e) => setField('registrationNumber', e.target.value)}
+                disabled={readOnly}
+              />
+            </div>
+
+            <div className={styles.twoCol}>
+              <div>
+                <label className={styles.fieldLabel}>Specialty</label>
+                <Select
+                  value={draft.specialty}
+                  onChange={(v) => setField('specialty', v)}
+                  options={specialtyOptions}
+                  disabled={readOnly}
+                  placeholder="Select specialty"
+                />
+              </div>
+              <Input
+                label="Hospital / clinic name"
+                value={draft.hospitalName}
+                onChange={(e) => setField('hospitalName', e.target.value)}
+                disabled={readOnly}
+              />
+            </div>
+
+            <div className={styles.twoCol}>
+              <Input
+                label="Years of experience"
+                type="number"
+                value={draft.yearsExperience}
+                onChange={(e) => setField('yearsExperience', e.target.value)}
+                disabled={readOnly}
+              />
+              <Input
+                label="Consultation fee (₹)"
+                type="number"
+                value={draft.consultationFee}
+                onChange={(e) => setField('consultationFee', e.target.value)}
+                disabled={readOnly}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <Input
+                label="Languages spoken (comma separated)"
+                value={draft.languages}
+                onChange={(e) => setField('languages', e.target.value)}
+                disabled={readOnly}
+              />
+            </div>
+
+            <Textarea
+              label="Short bio"
+              value={draft.bio}
+              onChange={(e) => setField('bio', e.target.value)}
+              rows={4}
+              disabled={readOnly}
+              placeholder="A paragraph about your training, interests and approach to care."
+            />
+
+            <div className={styles.cardFooterRight}>
+              <Button
+                variant="obsidian"
+                loading={saving}
+                disabled={readOnly}
+                onClick={handleSaveProfile}
+              >
+                <Save size={14} aria-hidden="true" />
+                Save profile
+              </Button>
+            </div>
+          </section>
+
+          <section className={styles.sectionBlock}>
+            <h2 className={styles.sectionTitle}>
+              <Calendar size={18} className={styles.sectionIcon} aria-hidden="true" />
+              Weekly availability
+            </h2>
+            <p className={styles.sectionDesc}>
+              Add one row per block of time you see patients. Saving replaces all future open slots
+              with slots matching only these days and hours for the next 30 days.
+            </p>
+
+            {schedule.length === 0 ? (
+              <div className={styles.emptyDash}>
+                <strong>You have no availability yet.</strong>
+                <br />
+                Patients can&apos;t book you until you add at least one weekly block below and save.
+              </div>
+            ) : (
+              <div className={styles.scheduleList}>
+                {schedule.map((row, i) => {
+                  const rowErr = rowValidationErrors[i];
+                  return (
+                    <div
+                      key={i}
+                      className={`${styles.scheduleRow} ${rowErr ? styles.scheduleRowErr : ''}`.trim()}
+                    >
+                      <div className={styles.scheduleGrid}>
+                        <Select
+                          value={String(row.dayOfWeek)}
+                          onChange={(v) => updateRow(i, { dayOfWeek: Number(v) })}
+                          options={DAY_LABELS.map((d, idx) => ({ value: String(idx + 1), label: d }))}
+                          disabled={readOnly}
+                        />
+                        <input
+                          type="time"
+                          aria-label="Start time"
+                          value={row.startTime.slice(0, 5)}
+                          disabled={readOnly}
+                          onChange={(e) => {
+                            if (e.target.value) updateRow(i, { startTime: `${e.target.value}:00` });
+                          }}
+                          className={styles.nativeInput}
+                        />
+                        <input
+                          type="time"
+                          aria-label="End time"
+                          value={row.endTime.slice(0, 5)}
+                          disabled={readOnly}
+                          onChange={(e) => {
+                            if (e.target.value) updateRow(i, { endTime: `${e.target.value}:00` });
+                          }}
+                          className={styles.nativeInput}
+                        />
+                        <Select
+                          value={String(row.slotDurationMinutes)}
+                          onChange={(v) => updateRow(i, { slotDurationMinutes: Number(v) })}
+                          options={[15, 20, 30, 45, 60].map((n) => ({
+                            value: String(n),
+                            label: `${n} min`,
+                          }))}
+                          disabled={readOnly}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeRow(i)}
+                          disabled={readOnly}
+                          aria-label="Remove"
+                          className={styles.removeIconBtn}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                      {rowErr && <div className={styles.rowErrorText}>{rowErr}</div>}
                     </div>
-                    <div className={styles.leaveReason}>
-                      {l.reason || 'Personal / Medical leave'}
-                    </div>
-                  </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {schedule.length > 0 && (
+              <div className={styles.activeDaysHint}>
+                {activeDayLabels.length > 0 ? (
+                  <>
+                    Patients will only see slots on: <strong>{activeDayLabels.join(', ')}</strong>
+                  </>
+                ) : (
+                  'Fix the invalid time range(s) above before saving.'
+                )}
+              </div>
+            )}
+
+            {scheduleBanner && (
+              <Banner tone="success" className={styles.bannerGap}>
+                {scheduleBanner}
+              </Banner>
+            )}
+            {scheduleError && (
+              <Banner tone="danger" className={styles.bannerGap}>
+                {scheduleError}
+              </Banner>
+            )}
+
+            <div className={styles.cardFooterSplit}>
+              <Button variant="secondary" size="sm" disabled={readOnly} onClick={addRow}>
+                <Plus size={14} aria-hidden="true" />
+                Add weekly block
+              </Button>
+              <Button
+                variant="obsidian"
+                size="sm"
+                loading={savingSchedule}
+                disabled={readOnly}
+                onClick={handleSaveSchedule}
+              >
+                <Save size={14} aria-hidden="true" />
+                Save schedule
+              </Button>
+            </div>
+          </section>
+
+          <section className={styles.sectionBlock}>
+            <h2 className={styles.sectionTitle}>
+              <CalendarClock size={18} className={styles.sectionIcon} aria-hidden="true" />
+              Vacation &amp; Leave Calendar
+            </h2>
+            <p className={styles.sectionDesc}>
+              Mark upcoming vacation or leave days. During leave periods, automatic 30-day slot
+              generation is suppressed and unbooked slots are immediately marked unavailable.
+            </p>
+
+            <div className={styles.leaveFormBand}>
+              <div className={styles.leaveFormTitle}>Schedule New Leave / Out of Office</div>
+              <div className={styles.leaveGrid}>
+                <div>
+                  <label className={styles.fieldLabel}>From Date</label>
+                  <input
+                    type="date"
+                    value={leaveStart}
+                    min={todayISO}
+                    disabled={readOnly || savingLeave}
+                    onChange={(e) => setLeaveStart(e.target.value)}
+                    className={styles.nativeInput}
+                  />
+                </div>
+                <div>
+                  <label className={styles.fieldLabel}>To Date</label>
+                  <input
+                    type="date"
+                    value={leaveEnd}
+                    min={leaveStart || todayISO}
+                    disabled={readOnly || savingLeave}
+                    onChange={(e) => setLeaveEnd(e.target.value)}
+                    className={styles.nativeInput}
+                  />
+                </div>
+                <div>
+                  <label className={styles.fieldLabel}>Reason / Notes (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., Annual Leave, Medical Conference"
+                    value={leaveReason}
+                    disabled={readOnly || savingLeave}
+                    onChange={(e) => setLeaveReason(e.target.value)}
+                    className={styles.nativeInput}
+                  />
                 </div>
                 <Button
-                  variant="dangerSoft"
-                  size="sm"
-                  loading={deletingLeaveId === l.id}
-                  disabled={readOnly}
-                  onClick={() => handleDeleteLeave(l.id)}
+                  variant="obsidian"
+                  loading={savingLeave}
+                  disabled={readOnly || !leaveStart || !leaveEnd}
+                  onClick={handleSaveLeave}
                 >
-                  <Trash2 size={13} aria-hidden="true" />
-                  Cancel Leave
+                  <Plus size={14} aria-hidden="true" />
+                  Mark Leave
                 </Button>
               </div>
-            ))}
-          </div>
-        )}
-      </Card>
+            </div>
+
+            <div className={styles.leaveListTitle}>Scheduled Leave Periods ({leaves.length})</div>
+            {leaves.length === 0 ? (
+              <div className={styles.emptyDash}>
+                No leaves scheduled. You are available according to your weekly working hours.
+              </div>
+            ) : (
+              <div className={styles.scheduleList}>
+                {leaves.map((l) => (
+                  <div key={l.id} className={styles.leaveRow}>
+                    <div className={styles.leaveLeft}>
+                      <Badge tone="high" mono>
+                        ON LEAVE
+                      </Badge>
+                      <div>
+                        <div className={styles.leaveDates}>
+                          {l.startDate} → {l.endDate}
+                        </div>
+                        <div className={styles.leaveReason}>
+                          {l.reason || 'Personal / Medical leave'}
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      variant="dangerSoft"
+                      size="sm"
+                      loading={deletingLeaveId === l.id}
+                      disabled={readOnly}
+                      onClick={() => handleDeleteLeave(l.id)}
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                      Cancel Leave
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
     </EditorialPage>
   );
 };
@@ -674,21 +729,21 @@ const StatusCard: React.FC<{ me: DoctorMe; onResubmit: () => void; saving: boole
   }[me.status];
 
   return (
-    <Card className={`${styles.statusCard} ${toneClass}`.trim()}>
+    <div className={`${styles.statusCard} ${toneClass}`.trim()}>
       <div>{icon}</div>
       <div>
         <div className={styles.statusTitle}>{label}</div>
         <div className={styles.statusBody}>{body}</div>
         {(me.status === 'REJECTED' || me.status === 'SUSPENDED') && (
           <div className={styles.statusAction}>
-            <Button variant="primary" size="sm" loading={saving} onClick={onResubmit}>
+            <Button variant="obsidian" size="sm" loading={saving} onClick={onResubmit}>
               <Send size={13} aria-hidden="true" />
               {me.status === 'SUSPENDED' ? 'Re-apply for verification' : 'Submit for review'}
             </Button>
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 

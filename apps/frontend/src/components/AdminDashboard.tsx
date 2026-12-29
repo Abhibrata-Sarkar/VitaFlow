@@ -20,8 +20,8 @@ import type {
   AdminPaymentItem,
   AppointmentStatus,
 } from '../types';
-import { EditorialPage, SurfaceCard } from '../motion/primitives';
-import { Badge, Banner, Button, Card, Input, Spinner, UrgencyTag, type BadgeTone } from '../ui';
+import { EditorialPage, SlidingTabs } from '../motion/primitives';
+import { Badge, Banner, Button, Input, Spinner, UrgencyTag, type BadgeTone } from '../ui';
 import { AdminDoctors } from './AdminDoctors';
 import { AdminAnalyticsPanel } from './AdminAnalyticsPanel';
 import styles from './AdminDashboard.module.css';
@@ -245,10 +245,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
 
   const isBusy = loadingOverview || loadingAppointments || loadingPayments;
 
+  const handleTabChange = (next: AdminTab) => {
+    const hashMap: Record<AdminTab, string> = {
+      OVERVIEW: '/admin#overview',
+      ANALYTICS: '/admin#analytics',
+      DOCTORS: '/admin#doctors',
+      APPOINTMENTS: '/admin#consultations',
+      PAYMENTS: '/admin#payments',
+    };
+    navigate(hashMap[next]);
+  };
+
   return (
     <EditorialPage className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.headerBand}>
         <div>
+          <span className={styles.eyebrow}>Platform operations</span>
           <h1 className={styles.title}>
             {activeTab === 'OVERVIEW' && 'Operations & overview'}
             {activeTab === 'ANALYTICS' && 'Platform analytics & audit exports'}
@@ -279,41 +291,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
               aria-label="Refresh"
               className={styles.refreshBtn}
             >
-              <RefreshCw size={13} className={isBusy ? 'animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={12} className={isBusy ? 'animate-spin' : ''} aria-hidden="true" />
             </button>
           </div>
         </div>
 
         <div className={styles.headerRight}>
-          <Button
-            variant={activeTab === 'ANALYTICS' ? 'primary' : 'soft'}
-            size="sm"
+          <button
+            type="button"
+            className={styles.headerExportBtn}
             onClick={() => navigate('/admin#analytics')}
           >
             <Download size={13} aria-hidden="true" />
             Analytics &amp; CSV Reports
-          </Button>
-          <span className={styles.dateLabel}>{todayLabel}</span>
+          </button>
+          <span className={styles.dateLabelLight}>{todayLabel}</span>
         </div>
       </header>
+
+      <nav className={styles.tabBand} aria-label="Admin sections">
+        <SlidingTabs
+          items={[
+            { id: 'OVERVIEW' as const, label: 'Overview' },
+            { id: 'ANALYTICS' as const, label: 'Analytics' },
+            { id: 'DOCTORS' as const, label: 'Doctors', count: pendingDoctors || undefined },
+            { id: 'APPOINTMENTS' as const, label: 'Consultations' },
+            { id: 'PAYMENTS' as const, label: 'Payments' },
+          ]}
+          activeId={activeTab}
+          onChange={handleTabChange}
+          layoutId="admin-portal-tabs"
+          ariaLabel="Admin sections"
+        />
+        <span className={styles.dateLabel}>
+          {approvedDoctors} verified · {totalPatients} patients
+        </span>
+      </nav>
 
       {activeTab === 'OVERVIEW' && (
         <>
           {overviewError && (
-            <Banner
-              tone="danger"
-              className={styles.bannerGap}
-              action={
-                <Button variant="danger" size="sm" onClick={() => void fetchOverview()}>
-                  Retry
-                </Button>
-              }
-            >
-              {overviewError}
-            </Banner>
+            <div className={styles.bannerSlot}>
+              <Banner
+                tone="danger"
+                action={
+                  <Button variant="danger" size="sm" onClick={() => void fetchOverview()}>
+                    Retry
+                  </Button>
+                }
+              >
+                {overviewError}
+              </Banner>
+            </div>
           )}
 
-          <section className={styles.kpiGrid} aria-label="Platform metrics">
+          <section className={styles.kpiStrip} aria-label="Platform metrics">
             {[
               {
                 label: 'Verified doctors',
@@ -335,7 +367,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                 label: 'Total consultations',
                 value: totalAppointments,
                 sub: `${completedAppointments} completed (${
-                  totalAppointments > 0 ? Math.round((completedAppointments / totalAppointments) * 100) : 0
+                  totalAppointments > 0
+                    ? Math.round((completedAppointments / totalAppointments) * 100)
+                    : 0
                 }%)`,
                 warn: false,
                 onClick: () => navigate('/admin#consultations'),
@@ -350,78 +384,145 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                 warn: false,
                 onClick: () => navigate('/admin#payments'),
               },
-            ].map((k) => (
-              <SurfaceCard
-                key={k.label}
-                interactive={Boolean(k.onClick)}
-                onClick={k.onClick}
-                className={k.onClick ? styles.kpiClickable : ''}
-              >
-                <Card
-                  className={`${styles.kpiCard} ${k.warn ? styles.kpiCardWarn : ''}`.trim()}
+            ].map((k) =>
+              k.onClick ? (
+                <button
+                  key={k.label}
+                  type="button"
+                  onClick={k.onClick}
+                  className={`${styles.kpiCell} ${styles.kpiClickable}`}
                 >
-                  <div className={styles.kpiLabel}>{k.label}</div>
-                  <div className={styles.kpiValue}>{k.value}</div>
-                  <div className={styles.kpiSub}>
-                    {k.warn && <span className={styles.dotHigh} aria-hidden="true" />}
+                  <span className={styles.kpiLabel}>{k.label}</span>
+                  <span className={styles.kpiValue}>{k.value}</span>
+                  <span className={styles.kpiSub}>
+                    {k.warn && <span className={styles.dotWarn} aria-hidden="true" />}
                     <span>{k.sub}</span>
-                  </div>
-                </Card>
-              </SurfaceCard>
-            ))}
+                  </span>
+                </button>
+              ) : (
+                <div key={k.label} className={styles.kpiCell}>
+                  <span className={styles.kpiLabel}>{k.label}</span>
+                  <span className={styles.kpiValue}>{k.value}</span>
+                  <span className={styles.kpiSub}>{k.sub}</span>
+                </div>
+              ),
+            )}
           </section>
 
-          <div className={styles.splitGrid}>
-            <Card className={styles.panelCard}>
-              <div>
-                <div className={styles.panelHead}>
-                  <h2 className={styles.panelTitle}>
-                    <Shield size={16} className={styles.panelIcon} aria-hidden="true" />
-                    Doctor verification queue
-                  </h2>
-                  {pendingList.length > 0 && (
-                    <Badge tone="moderate" mono>
-                      {pendingList.length} pending
-                    </Badge>
-                  )}
-                </div>
+          <section className={styles.healthBand} aria-label="Platform infrastructure">
+            <div className={styles.healthHead}>
+              <span className={styles.healthTitle}>
+                <Server size={13} aria-hidden="true" />
+                Live system health
+              </span>
+              <Badge tone="mint">Healthy</Badge>
+            </div>
 
-                {pendingList.length === 0 ? (
-                  <div className={styles.emptyDash}>
-                    <CheckCircle2 size={22} className={styles.emptyIcon} aria-hidden="true" />
-                    <div>All practitioner credential applications are verified.</div>
-                  </div>
-                ) : (
-                  <div className={styles.listStack}>
-                    {pendingList.slice(0, 4).map((doc) => {
-                      const docId = doc.id || doc.doctorId || '';
-                      return (
-                        <div key={docId} className={styles.queueRow}>
-                          <div>
-                            <div className={styles.rowTitle}>
-                              {doc.fullName || 'Doctor Application'}
-                            </div>
-                            <div className={styles.rowSub}>
-                              {doc.specialty || 'General Practitioner'} ·{' '}
-                              {doc.hospital || doc.hospitalName || 'Independent'}
-                            </div>
-                            <div className={styles.rowMono}>
-                              Reg #{doc.registrationNumber || 'N/A'}
-                            </div>
-                          </div>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => navigate('/admin#doctors')}
-                          >
-                            Review
-                          </Button>
-                        </div>
-                      );
-                    })}
-                  </div>
+            <div className={styles.healthGrid}>
+              <HealthRow
+                icon={<Database size={14} aria-hidden="true" />}
+                title="PostgreSQL Database"
+                detail="Active connection pool"
+                status={dbStatus}
+                isGood={
+                  String(dbStatus).toLowerCase().includes('up') ||
+                  String(dbStatus).toLowerCase().includes('connect')
+                }
+              />
+              <HealthRow
+                icon={<Activity size={14} aria-hidden="true" />}
+                title="PMJAY Hospital Registry"
+                detail="Empanelled hospitals indexed"
+                status={`${Number(hospitalsCount || 0).toLocaleString()} Hospitals`}
+                isGood={Number(hospitalsCount) > 0}
+              />
+              <HealthRow
+                icon={<Server size={14} aria-hidden="true" />}
+                title="Outbox Event Relay"
+                detail={
+                  liveKafkaStatus ? liveKafkaStatus.detail : 'Kafka & notification event queue'
+                }
+                status={
+                  liveKafkaStatus
+                    ? `${liveKafkaStatus.label} · ${Number(outboxPending)} pending`
+                    : `${Number(outboxPending)} pending`
+                }
+                isGood={
+                  Number(outboxPending) === 0 && (liveKafkaStatus ? liveKafkaStatus.isGood : true)
+                }
+              />
+              {liveAiStatus && (
+                <HealthRow
+                  icon={<Activity size={14} aria-hidden="true" />}
+                  title="AI Service & Chatbot"
+                  detail={liveAiStatus.detail}
+                  status={liveAiStatus.label}
+                  isGood={liveAiStatus.isGood}
+                />
+              )}
+              <HealthRow
+                icon={<Clock size={14} aria-hidden="true" />}
+                title="Server Clock"
+                detail="NTP synchronized · Razorpay webhook verified"
+                status={new Date().toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}
+                isGood={true}
+              />
+            </div>
+          </section>
+
+          <div className={styles.overviewSplit}>
+            <section className={styles.queueCol}>
+              <div className={styles.panelHead}>
+                <h2 className={styles.panelTitle}>
+                  <Shield size={16} className={styles.panelIcon} aria-hidden="true" />
+                  Doctor verification queue
+                </h2>
+                {pendingList.length > 0 && (
+                  <Badge tone="moderate" mono>
+                    {pendingList.length} pending
+                  </Badge>
                 )}
               </div>
+
+              {pendingList.length === 0 ? (
+                <div className={styles.emptyDash}>
+                  <CheckCircle2 size={22} className={styles.emptyIcon} aria-hidden="true" />
+                  <div>All practitioner credential applications are verified.</div>
+                </div>
+              ) : (
+                <div className={styles.queueList}>
+                  {pendingList.slice(0, 5).map((doc) => {
+                    const docId = doc.id || doc.doctorId || '';
+                    return (
+                      <div key={docId} className={styles.queueRow}>
+                        <div>
+                          <div className={styles.rowTitle}>
+                            {doc.fullName || 'Doctor Application'}
+                          </div>
+                          <div className={styles.rowSub}>
+                            {doc.specialty || 'General Practitioner'} ·{' '}
+                            {doc.hospital || doc.hospitalName || 'Independent'}
+                          </div>
+                          <div className={styles.rowMono}>
+                            Reg #{doc.registrationNumber || 'N/A'}
+                          </div>
+                        </div>
+                        <Button
+                          variant="obsidian"
+                          size="sm"
+                          onClick={() => navigate('/admin#doctors')}
+                        >
+                          Review
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className={styles.panelFoot}>
                 <button
@@ -429,185 +530,117 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                   onClick={() => navigate('/admin#doctors')}
                   className={styles.linkBtn}
                 >
-                  Open full verification directory ({approvedDoctors} approved) →
+                  Open verification directory ({approvedDoctors} approved) →
                 </button>
               </div>
-            </Card>
+            </section>
 
-            <Card className={styles.panelCard}>
-              <div>
-                <div className={styles.panelHead}>
-                  <h2 className={styles.panelTitle}>
-                    <Server size={16} className={styles.panelIcon} aria-hidden="true" />
-                    Platform infrastructure
-                  </h2>
-                  <Badge tone="low">Healthy</Badge>
+            <section className={styles.recentCol}>
+              <div className={styles.panelHead}>
+                <div>
+                  <h2 className={styles.panelTitle}>Recent clinical consultations</h2>
+                  <p className={styles.rowSub}>Live feed across video and in-person visits</p>
                 </div>
-
-                <div className={styles.listStack}>
-                  <HealthRow
-                    icon={<Database size={14} aria-hidden="true" />}
-                    title="PostgreSQL Database"
-                    detail="Active connection pool"
-                    status={dbStatus}
-                    isGood={
-                      String(dbStatus).toLowerCase().includes('up') ||
-                      String(dbStatus).toLowerCase().includes('connect')
-                    }
-                  />
-                  <HealthRow
-                    icon={<Activity size={14} aria-hidden="true" />}
-                    title="PMJAY Hospital Registry"
-                    detail="National empanelled hospitals indexed"
-                    status={`${Number(hospitalsCount || 0).toLocaleString()} Hospitals`}
-                    isGood={Number(hospitalsCount) > 0}
-                  />
-                  <HealthRow
-                    icon={<Server size={14} aria-hidden="true" />}
-                    title="Outbox Event Relay"
-                    detail={
-                      liveKafkaStatus
-                        ? liveKafkaStatus.detail
-                        : 'Kafka & notification event queue'
-                    }
-                    status={
-                      liveKafkaStatus
-                        ? `${liveKafkaStatus.label} · ${Number(outboxPending)} pending`
-                        : `${Number(outboxPending)} pending`
-                    }
-                    isGood={
-                      Number(outboxPending) === 0 && (liveKafkaStatus ? liveKafkaStatus.isGood : true)
-                    }
-                  />
-                  {liveAiStatus && (
-                    <HealthRow
-                      icon={<Activity size={14} aria-hidden="true" />}
-                      title="AI Service & Chatbot"
-                      detail={liveAiStatus.detail}
-                      status={liveAiStatus.label}
-                      isGood={liveAiStatus.isGood}
-                    />
-                  )}
-                  <HealthRow
-                    icon={<Clock size={14} aria-hidden="true" />}
-                    title="Server Synchronized Clock"
-                    detail="NTP synchronized"
-                    status={new Date().toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      second: '2-digit',
-                    })}
-                    isGood={true}
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/admin#consultations')}
+                  className={styles.linkBtn}
+                >
+                  View all ({totalAppointments}) →
+                </button>
               </div>
 
-              <div className={styles.panelFoot}>
-                Payment gateway webhook signature verified with Razorpay.
-              </div>
-            </Card>
+              {recentList.length === 0 ? (
+                <div className={styles.emptyBand}>No platform consultations recorded yet.</div>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Mode</th>
+                        <th>Time</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentList.map((item) => {
+                        const aptId = item.id || item.appointmentId || '';
+                        const fee =
+                          item.feeRupees ?? (item.amountPaise ? item.amountPaise / 100 : 500);
+                        const isVideo = String(item.consultationType).toUpperCase() === 'VIDEO';
+                        return (
+                          <tr key={aptId}>
+                            <td>
+                              <div className={styles.rowTitle}>
+                                {item.patientName || 'Anonymous Patient'}
+                              </div>
+                              <div className={styles.rowMono}>{item.patientEmail || ''}</div>
+                            </td>
+                            <td>
+                              <div className={styles.rowTitle}>{item.doctorName || 'Doctor'}</div>
+                              <div className={styles.rowSub}>
+                                {item.doctorSpecialty || item.specialty || 'General Practitioner'}
+                              </div>
+                            </td>
+                            <td>
+                              <span className={styles.modeCell}>
+                                {isVideo ? (
+                                  <Video size={13} aria-hidden="true" />
+                                ) : (
+                                  <Calendar size={13} aria-hidden="true" />
+                                )}
+                                {isVideo ? 'Video' : 'In-Person'}
+                              </span>
+                            </td>
+                            <td className={styles.rowMono}>
+                              {item.slotAt
+                                ? new Date(item.slotAt).toLocaleString([], {
+                                    dateStyle: 'short',
+                                    timeStyle: 'short',
+                                  })
+                                : '—'}
+                            </td>
+                            <td className={styles.numMono}>
+                              ₹ {Number(fee || 0).toLocaleString('en-IN')}
+                            </td>
+                            <td>
+                              <Badge
+                                tone={
+                                  String(item.status).toUpperCase() === 'COMPLETED'
+                                    ? 'mint'
+                                    : statusBadgeTone(item.status || 'BOOKED')
+                                }
+                                mono
+                              >
+                                {item.status || 'BOOKED'}
+                              </Badge>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </div>
-
-          <Card className={styles.tableCard}>
-            <div className={styles.panelHead}>
-              <div>
-                <h2 className={styles.panelTitle}>Recent clinical consultations</h2>
-                <p className={styles.subtitle} style={{ fontSize: 12.5 }}>
-                  Live feed across video and in-person visits
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/admin#consultations')}
-                className={styles.linkBtn}
-              >
-                View all ({totalAppointments}) →
-              </button>
-            </div>
-
-            {recentList.length === 0 ? (
-              <div className={styles.emptyDash}>No platform consultations recorded yet.</div>
-            ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Patient</th>
-                      <th>Doctor</th>
-                      <th>Mode</th>
-                      <th>Time</th>
-                      <th>Fee</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentList.map((item) => {
-                      const aptId = item.id || item.appointmentId || '';
-                      const fee =
-                        item.feeRupees ?? (item.amountPaise ? item.amountPaise / 100 : 500);
-                      const isVideo = String(item.consultationType).toUpperCase() === 'VIDEO';
-                      return (
-                        <tr key={aptId}>
-                          <td>
-                            <div className={styles.rowTitle}>
-                              {item.patientName || 'Anonymous Patient'}
-                            </div>
-                            <div className={styles.rowMono}>{item.patientEmail || ''}</div>
-                          </td>
-                          <td>
-                            <div className={styles.rowTitle}>{item.doctorName || 'Doctor'}</div>
-                            <div className={styles.rowSub}>
-                              {item.doctorSpecialty || item.specialty || 'General Practitioner'}
-                            </div>
-                          </td>
-                          <td>
-                            <span className={styles.modeCell}>
-                              {isVideo ? (
-                                <Video size={13} aria-hidden="true" />
-                              ) : (
-                                <Calendar size={13} aria-hidden="true" />
-                              )}
-                              {isVideo ? 'Video' : 'In-Person'}
-                            </span>
-                          </td>
-                          <td className={styles.rowMono}>
-                            {item.slotAt
-                              ? new Date(item.slotAt).toLocaleString([], {
-                                  dateStyle: 'short',
-                                  timeStyle: 'short',
-                                })
-                              : '—'}
-                          </td>
-                          <td className={styles.numMono}>
-                            ₹ {Number(fee || 0).toLocaleString('en-IN')}
-                          </td>
-                          <td>
-                            <Badge tone={statusBadgeTone(item.status || 'BOOKED')} mono>
-                              {item.status || 'BOOKED'}
-                            </Badge>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
         </>
       )}
 
       {activeTab === 'ANALYTICS' && <AdminAnalyticsPanel />}
 
       {activeTab === 'DOCTORS' && (
-        <Card className={styles.tableCard}>
+        <div className={styles.embeddedWrap}>
           <AdminDoctors embedded={true} initialStatus="ALL" />
-        </Card>
+        </div>
       )}
 
       {activeTab === 'APPOINTMENTS' && (
-        <Card className={styles.tableCard}>
-          <div className={styles.filtersRow}>
+        <section>
+          <div className={styles.filtersBar}>
             <div className={styles.filtersLeft}>
               <div className={styles.searchWrap}>
                 <Input
@@ -648,9 +681,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
           </div>
 
           {appointmentsError && (
-            <Banner tone="danger" className={styles.bannerGap}>
-              {appointmentsError}
-            </Banner>
+            <div className={styles.bannerSlot}>
+              <Banner tone="danger">{appointmentsError}</Banner>
+            </div>
           )}
 
           {loadingAppointments ? (
@@ -658,7 +691,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
               <Spinner label="Loading consultations ledger…" />
             </div>
           ) : filteredAppointments.length === 0 ? (
-            <div className={styles.emptyDash}>No consultations match the filter criteria.</div>
+            <div className={styles.emptyBand}>No consultations match the filter criteria.</div>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
@@ -715,7 +748,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                           ₹ {Number(fee || 0).toLocaleString('en-IN')}
                         </td>
                         <td>
-                          <Badge tone={statusBadgeTone(apt.status || 'BOOKED')} mono>
+                          <Badge
+                            tone={
+                              String(apt.status).toUpperCase() === 'COMPLETED'
+                                ? 'mint'
+                                : statusBadgeTone(apt.status || 'BOOKED')
+                            }
+                            mono
+                          >
                             {apt.status || 'BOOKED'}
                           </Badge>
                         </td>
@@ -726,12 +766,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
               </table>
             </div>
           )}
-        </Card>
+        </section>
       )}
 
       {activeTab === 'PAYMENTS' && (
-        <Card className={styles.tableCard}>
-          <div className={styles.filtersRow}>
+        <section>
+          <div className={styles.filtersBar}>
             <div className={styles.filtersLeft}>
               <div className={styles.searchWrap}>
                 <Input
@@ -762,9 +802,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
           </div>
 
           {paymentsError && (
-            <Banner tone="danger" className={styles.bannerGap}>
-              {paymentsError}
-            </Banner>
+            <div className={styles.bannerSlot}>
+              <Banner tone="danger">{paymentsError}</Banner>
+            </div>
           )}
 
           {loadingPayments ? (
@@ -772,7 +812,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
               <Spinner label="Loading payment audit logs…" />
             </div>
           ) : filteredPayments.length === 0 ? (
-            <div className={styles.emptyDash}>No transactions match the selected filters.</div>
+            <div className={styles.emptyBand}>No transactions match the selected filters.</div>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
@@ -794,7 +834,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                     return (
                       <tr key={pay.id}>
                         <td className={styles.rowMono}>{pay.razorpayOrderId || '—'}</td>
-                        <td className={styles.rowMono} style={{ color: pay.razorpayPaymentId ? 'var(--accent)' : undefined }}>
+                        <td
+                          className={styles.rowMono}
+                          style={{ color: pay.razorpayPaymentId ? 'var(--slate-steel)' : undefined }}
+                        >
                           {pay.razorpayPaymentId || 'Pending'}
                         </td>
                         <td>
@@ -805,7 +848,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
                           ₹ {Number(amt || 0).toLocaleString('en-IN')}
                         </td>
                         <td>
-                          <Badge tone={statusBadgeTone(pay.status || 'CREATED')} mono>
+                          <Badge
+                            tone={
+                              String(pay.status).toUpperCase() === 'PAID'
+                                ? 'mint'
+                                : statusBadgeTone(pay.status || 'CREATED')
+                            }
+                            mono
+                          >
                             {pay.status || 'CREATED'}
                           </Badge>
                         </td>
@@ -840,7 +890,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ defaultTab = 'OV
               </table>
             </div>
           )}
-        </Card>
+        </section>
       )}
     </EditorialPage>
   );
@@ -853,17 +903,23 @@ const HealthRow: React.FC<{
   status: string;
   isGood: boolean;
 }> = ({ icon, title, detail, status, isGood }) => (
-  <div className={styles.healthRow}>
-    <div className={styles.healthLeft}>
-      <span className={styles.healthIconBox}>{icon}</span>
-      <div>
-        <div className={styles.rowTitle}>{title}</div>
-        <div className={styles.rowMono}>{detail}</div>
+  <div className={styles.healthItem}>
+    <span
+      className={`${styles.healthDot} ${isGood ? '' : styles.healthDotWarn}`.trim()}
+      aria-hidden="true"
+    />
+    <div>
+      <div className={styles.healthItemTitle}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {icon}
+          {title}
+        </span>
       </div>
+      <div className={`${styles.healthItemStatus} ${isGood ? '' : styles.healthItemStatusWarn}`.trim()}>
+        {status}
+      </div>
+      <div className={styles.healthItemDetail}>{detail}</div>
     </div>
-    <span className={`${styles.healthStatus} ${isGood ? '' : styles.healthStatusWarn}`.trim()}>
-      {status}
-    </span>
   </div>
 );
 

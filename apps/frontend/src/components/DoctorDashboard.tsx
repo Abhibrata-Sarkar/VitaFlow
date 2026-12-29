@@ -44,13 +44,13 @@ import {
   Badge,
   Banner,
   Button,
-  Card,
   EmptyState,
   Input,
   Select,
   Spinner,
   UrgencyTag,
 } from '../ui';
+import { DoctorPortrait } from './DoctorPortrait';
 import { PrescriptionEditor } from './PrescriptionEditor';
 import { MeetingSummaryModal } from './MeetingSummaryModal';
 import {
@@ -130,6 +130,9 @@ export const DoctorDashboard: React.FC = () => {
   const [leaves, setLeaves] = useState<DoctorLeave[]>([]);
   const [hasSchedule, setHasSchedule] = useState<boolean | null>(null);
   const [doctorId, setDoctorId] = useState<string | null>(null);
+  const [doctorName, setDoctorName] = useState<string>('Doctor');
+  const [doctorSpecialty, setDoctorSpecialty] = useState<string>('');
+  const [doctorAvatarUrl, setDoctorAvatarUrl] = useState<string | undefined>(undefined);
   const [consultationFee, setConsultationFee] = useState<number | null>(null);
   const [ownSlots, setOwnSlots] = useState<Slot[]>([]);
   const [ownSlotsLoading, setOwnSlotsLoading] = useState(false);
@@ -153,6 +156,9 @@ export const DoctorDashboard: React.FC = () => {
         setVerifiedStatus(d.status);
         setHasSchedule((d.scheduleTemplate?.length ?? 0) > 0);
         setDoctorId(d.id);
+        if (d.fullName) setDoctorName(d.fullName);
+        if (d.specialty) setDoctorSpecialty(d.specialty);
+        if (d.avatarUrl) setDoctorAvatarUrl(d.avatarUrl);
         setConsultationFee(d.consultationFee ?? null);
         setScheduleTemplate(d.scheduleTemplate ?? []);
         if (d.id) reloadOwnSlots(d.id);
@@ -588,6 +594,48 @@ export const DoctorDashboard: React.FC = () => {
     year: 'numeric',
   });
 
+  const todayIsoLocal = useMemo(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }, []);
+
+  const isOnLeaveToday = useMemo(
+    () => leaves.some((l) => todayIsoLocal >= l.startDate && todayIsoLocal <= l.endDate),
+    [leaves, todayIsoLocal],
+  );
+
+  const openSlotsCount = useMemo(
+    () => ownSlots.filter((s) => (s.remainingCapacity ?? (s.booked ? 0 : 1)) > 0).length,
+    [ownSlots],
+  );
+
+  const greetingText = useMemo(() => {
+    const h = new Date().getHours();
+    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const trimmed = doctorName.trim();
+    if (!trimmed || trimmed === 'Doctor') return `${part}, Doctor`;
+    return `${part}, ${trimmed.startsWith('Dr.') ? trimmed : `Dr. ${trimmed}`}`;
+  }, [doctorName]);
+
+  const portalTabId =
+    currentSection === 'availability'
+      ? 'availability'
+      : currentSection === 'patients'
+        ? 'patients'
+        : currentSection === 'transcripts'
+          ? 'transcripts'
+          : 'queue';
+
+  const handlePortalTabChange = (next: 'queue' | 'availability' | 'patients' | 'prescriptions' | 'transcripts') => {
+    if (next === 'prescriptions') {
+      navigate('/doctor/prescriptions');
+    } else if (next === 'queue') {
+      navigate('/doctor#my-queue');
+    } else {
+      navigate(`/doctor#${next}`);
+    }
+  };
+
   if (!statusChecked) {
     return (
       <div className={styles.centerLoad}>
@@ -604,110 +652,249 @@ export const DoctorDashboard: React.FC = () => {
 
   return (
     <EditorialPage className={styles.page}>
+      {/* ==================== FULL-BLEED DARK-SLATE WELCOME STRIP ==================== */}
+      <header className={styles.heroBand}>
+        <div className={styles.heroInner}>
+          <div className={styles.heroIdentity}>
+            <div className={styles.heroPortraitRing}>
+              <DoctorPortrait
+                id={doctorId || doctorName}
+                avatarUrl={doctorAvatarUrl}
+                fullName={doctorName}
+                size={56}
+              />
+            </div>
+            <div>
+              <span className={styles.eyebrow}>
+                Clinical workspace{doctorSpecialty ? ` · ${doctorSpecialty}` : ''}
+              </span>
+              <h1 className={styles.heroTitle}>{greetingText}</h1>
+              <div className={styles.heroMetaRow}>
+                <div
+                  className={`${styles.liveRow} ${
+                    loadError ? styles.liveRowErr : loading ? styles.liveRowLoading : ''
+                  }`.trim()}
+                >
+                  <span className={styles.liveDot} aria-hidden="true" />
+                  <span>
+                    {loadError
+                      ? `Error: ${loadError}`
+                      : loading
+                        ? 'Fetching queue…'
+                        : `Live · ${activeQueue.length} active`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={reload}
+                    title="Refresh queue"
+                    aria-label="Refresh queue"
+                    className={styles.refreshBtn}
+                  >
+                    <RefreshCw
+                      size={12}
+                      className={loading ? 'animate-spin' : ''}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.heroRight}>
+            <button
+              type="button"
+              className={styles.availToggleBtn}
+              onClick={() => navigate(hasSchedule === false ? '/doctor/profile' : '/doctor#availability')}
+              title="Manage your availability and leaves"
+            >
+              <span
+                className={
+                  isOnLeaveToday
+                    ? styles.availDotLeave
+                    : hasSchedule === false
+                      ? styles.availDotOff
+                      : styles.availDotOn
+                }
+                aria-hidden="true"
+              />
+              <span>
+                {isOnLeaveToday
+                  ? 'On leave today · View schedule'
+                  : hasSchedule === false
+                    ? 'Schedule not set · Configure'
+                    : 'Accepting patients · Availability'}
+              </span>
+            </button>
+
+            <div className={styles.heroMetrics} aria-label="Queue metrics">
+              <div className={styles.heroMetric}>
+                <span className={styles.heroMetricVal}>{kpiTotal}</span>
+                <span className={styles.heroMetricLbl}>Active</span>
+              </div>
+              <div className={styles.heroMetric}>
+                <span
+                  className={`${styles.heroMetricVal} ${
+                    kpiEmergency > 0 ? styles.heroMetricValHigh : ''
+                  }`.trim()}
+                >
+                  {kpiEmergency}
+                </span>
+                <span className={styles.heroMetricLbl}>Emergency</span>
+              </div>
+              <div className={styles.heroMetric}>
+                <span
+                  className={`${styles.heroMetricVal} ${
+                    kpiUrgent > 0 ? styles.heroMetricValMod : ''
+                  }`.trim()}
+                >
+                  {kpiUrgent}
+                </span>
+                <span className={styles.heroMetricLbl}>Urgent</span>
+              </div>
+              <div className={styles.heroMetric}>
+                <span className={styles.heroMetricVal}>
+                  {Math.max(0, activeQueue.length - kpiEmergency - kpiUrgent)}
+                </span>
+                <span className={styles.heroMetricLbl}>Routine</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ==================== FULL-WIDTH PORTAL TABS ==================== */}
+      <nav className={styles.tabBand} aria-label="Doctor workspace sections">
+        <SlidingTabs
+          items={[
+            { id: 'queue' as const, label: 'My Queue', count: activeQueue.length },
+            { id: 'availability' as const, label: 'Availability', count: openSlotsCount },
+            { id: 'patients' as const, label: 'Patients' },
+            { id: 'prescriptions' as const, label: 'Prescriptions' },
+            { id: 'transcripts' as const, label: 'Transcripts', count: completedVideoPastAppts.length },
+          ]}
+          activeId={portalTabId}
+          onChange={handlePortalTabChange}
+          layoutId="doctor-portal-tabs"
+          ariaLabel="Doctor workspace sections"
+        />
+        <span className={styles.dateLabel}>{todayLabel}</span>
+      </nav>
+
       {hasSchedule === false && (
-        <Banner
-          tone="warning"
-          className={styles.bannerGap}
-          action={
-            <Button variant="primary" size="sm" onClick={() => navigate('/doctor/profile')}>
-              Set up schedule
-            </Button>
-          }
-        >
-          <strong>Patients can&apos;t book you yet.</strong> Set up your weekly availability in
-          your profile to start accepting appointments.
-        </Banner>
+        <div className={styles.bannerSlot}>
+          <Banner
+            tone="warning"
+            action={
+              <Button variant="obsidian" size="sm" onClick={() => navigate('/doctor/profile')}>
+                Set up schedule
+              </Button>
+            }
+          >
+            <strong>Patients can&apos;t book you yet.</strong> Set up your weekly availability in
+            your profile to start accepting appointments.
+          </Banner>
+        </div>
       )}
 
       {/* ==================== QUEUE SECTION ==================== */}
       {currentSection === 'queue' && (
         <>
-          <header className={styles.header}>
-            <div>
-              <h1 className={styles.title}>Today&rsquo;s queue</h1>
-              <p className={styles.subtitle}>Live queue · updates automatically</p>
-              <div
-                className={`${styles.liveRow} ${
-                  loadError ? styles.liveRowErr : loading ? styles.liveRowLoading : ''
-                }`.trim()}
-              >
-                <span className={styles.liveDot} aria-hidden="true" />
-                <span>
-                  {loadError
-                    ? `Error: ${loadError}`
-                    : loading
-                      ? 'Fetching queue…'
-                      : `Live · ${activeQueue.length} active`}
-                </span>
-                <button
-                  type="button"
-                  onClick={reload}
-                  title="Refresh queue"
-                  aria-label="Refresh queue"
-                  className={styles.refreshBtn}
-                >
-                  <RefreshCw size={13} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.dateLabel}>{todayLabel}</div>
-          </header>
-
-          <section className={styles.kpiGrid} aria-label="Queue metrics">
-            <Card className={styles.kpiCard}>
-              <div className={styles.kpiLabel}>Active</div>
-              <div className={styles.kpiValue}>{kpiTotal}</div>
-              <div className={styles.kpiSub}>In your queue</div>
-            </Card>
-            <Card className={styles.kpiCard}>
-              <div className={styles.kpiLabel}>Emergency</div>
-              <div className={`${styles.kpiValue} ${kpiEmergency > 0 ? styles.kpiValueHigh : ''}`.trim()}>
-                {kpiEmergency}
-              </div>
-              <div className={styles.kpiSub}>
-                {kpiEmergency > 0 && <span className={styles.dotHigh} aria-hidden="true" />}
-                Needs immediate review
-              </div>
-            </Card>
-            <Card className={styles.kpiCard}>
-              <div className={styles.kpiLabel}>Urgent</div>
-              <div className={`${styles.kpiValue} ${kpiUrgent > 0 ? styles.kpiValueMod : ''}`.trim()}>
-                {kpiUrgent}
-              </div>
-              <div className={styles.kpiSub}>Same-day review</div>
-            </Card>
-            <Card className={styles.kpiCard}>
-              <div className={styles.kpiLabel}>Routine</div>
-              <div className={styles.kpiValue}>
-                {Math.max(0, activeQueue.length - kpiEmergency - kpiUrgent)}
-              </div>
-              <div className={styles.kpiSub}>Scheduled visits</div>
-            </Card>
-          </section>
-
           {queueToast && (
-            <Banner
-              tone="success"
-              className={styles.bannerGap}
-              action={
-                <button
-                  type="button"
-                  onClick={() => setQueueToast(null)}
-                  aria-label="Dismiss notification"
-                  className={styles.closeBtn}
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              }
-            >
-              {queueToast}
-            </Banner>
+            <div className={styles.bannerSlot}>
+              <Banner
+                tone="success"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setQueueToast(null)}
+                    aria-label="Dismiss notification"
+                    className={styles.closeBtn}
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                }
+              >
+                {queueToast}
+              </Banner>
+            </div>
           )}
 
-          {/* Waiting Room & Booked Windows */}
-          <section className={styles.opsGrid}>
-            <Card className={styles.opsCard}>
+          {/* Understated AI Queue Advisor Briefing Strip */}
+          {tab === 'active' && activeQueue.length > 0 && (
+            <section className={styles.advisorBand} aria-label="Queue triage advisor">
+              <div className={styles.advisorHead}>
+                <div className={styles.advisorLead}>
+                  <span className={styles.advisorIcon}>
+                    <Activity size={17} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className={styles.advisorTitleRow}>
+                      <h2 className={styles.advisorTitle}>Queue triage advisor</h2>
+                      <Badge tone="neutral" mono>
+                        {aiAdvice?.emergency_count ?? kpiEmergency} EMG ·{' '}
+                        {aiAdvice?.urgent_count ?? kpiUrgent} URG ·{' '}
+                        {aiAdvice?.routine_count ??
+                          Math.max(0, activeQueue.length - kpiEmergency - kpiUrgent)}{' '}
+                        RTN
+                      </Badge>
+                    </div>
+                    <p className={styles.advisorSub}>
+                      Real-time urgency prioritization and escalation briefing
+                    </p>
+                  </div>
+                </div>
+                <div className={styles.advisorActions}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={loadingAiAdvice}
+                    onClick={() => void fetchAiQueueAdvice(activeQueue)}
+                  >
+                    <RefreshCw size={13} aria-hidden="true" />
+                    {loadingAiAdvice ? 'Evaluating…' : 'Refresh'}
+                  </Button>
+                  <Button
+                    variant="obsidian"
+                    size="sm"
+                    disabled={!aiAdvice?.suggested_order_ids?.length}
+                    onClick={applyAiEmergencySort}
+                  >
+                    <ArrowUpDown size={13} aria-hidden="true" />
+                    Apply priority sort
+                  </Button>
+                </div>
+              </div>
+
+              <div className={styles.advisorText}>
+                <div>
+                  {aiAdvice?.priority_recommendation ||
+                    (emergencyItem
+                      ? `Prioritize Patient ${emergencyItem.patientId} (${emergencyItem.patientName}) immediately. Chief complaint: '${emergencyItem.rationale}' requires rapid diagnostic assessment ahead of routine visits.`
+                      : 'All current appointments are clinically stable. Proceed according to scheduled slot times.')}
+                </div>
+                {aiAdvice?.overall_assessment && (
+                  <div className={styles.advisorSummary}>
+                    <strong>Workload summary:</strong> {aiAdvice.overall_assessment}
+                  </div>
+                )}
+                {aiAdvice?.clinical_alerts && aiAdvice.clinical_alerts.length > 0 && (
+                  <div className={styles.advisorAlerts}>
+                    {aiAdvice.clinical_alerts.map((alert, idx) => (
+                      <div key={idx} className={styles.advisorAlertLine}>
+                        <AlertTriangle size={13} aria-hidden="true" />
+                        <span>{alert.replace(/^[\u26A0\uFE0F\u26A1\u2713\s]+/, '')}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Live Waiting Queue & Booked Windows (Open Hairline Split) */}
+          <section className={styles.opsBand}>
+            <div className={styles.opsCol}>
               <div className={styles.opsHead}>
                 <h2 className={styles.opsTitle}>
                   <UserCheck size={16} className={styles.opsIcon} aria-hidden="true" />
@@ -735,7 +922,7 @@ export const DoctorDashboard: React.FC = () => {
                           <div className={styles.waitingTop}>
                             <span className={styles.queueIdx}>#{idx + 1}</span>
                             <span className={styles.patientStrong}>{w.patientName || 'Patient'}</span>
-                            <Badge tone={isReady ? 'low' : 'accent'} mono>
+                            <Badge tone={isReady ? 'mint' : 'accent'} mono>
                               {w.queueStatus}
                             </Badge>
                           </div>
@@ -754,7 +941,7 @@ export const DoctorDashboard: React.FC = () => {
                         <div className={styles.waitingActions}>
                           {w.queueStatus === 'WAITING' && (
                             <Button
-                              variant="primary"
+                              variant="obsidian"
                               size="sm"
                               loading={busy}
                               onClick={() => handleClaimPatient(w.id)}
@@ -766,12 +953,12 @@ export const DoctorDashboard: React.FC = () => {
                             <>
                               {w.consultationType === 'VIDEO' && (
                                 <Button
-                                  variant="primary"
+                                  variant="obsidian"
                                   size="sm"
                                   onClick={() => navigate(`/consultation/${w.id}`)}
                                 >
                                   <Video size={13} aria-hidden="true" />
-                                  Join Video
+                                  Join Video Call
                                 </Button>
                               )}
                               <Button
@@ -818,9 +1005,9 @@ export const DoctorDashboard: React.FC = () => {
                   })}
                 </div>
               )}
-            </Card>
+            </div>
 
-            <Card className={styles.opsCard}>
+            <div className={styles.opsCol}>
               <div className={styles.opsHead}>
                 <h2 className={styles.opsTitle}>
                   <Clock size={16} className={styles.opsIcon} aria-hidden="true" />
@@ -835,14 +1022,14 @@ export const DoctorDashboard: React.FC = () => {
               ) : (
                 <div className={styles.opsList}>
                   {groupedWindows.map((win) => (
-                    <div key={win.label} className={styles.windowCard}>
+                    <div key={win.label} className={styles.windowGroup}>
                       <div className={styles.windowHead}>
                         <span className={styles.windowLabel}>{win.label}</span>
-                        <Badge tone="accent" mono>
+                        <Badge tone="neutral" mono>
                           {win.appts.length} booked
                         </Badge>
                       </div>
-                      <div className={styles.windowRows}>
+                      <div>
                         {win.appts.map((a) => {
                           const busy = queueActionBusyId === a.id;
                           const inviteStatus = a.earlyInvitationStatus;
@@ -895,160 +1082,64 @@ export const DoctorDashboard: React.FC = () => {
                   ))}
                 </div>
               )}
-            </Card>
+            </div>
           </section>
 
-          {/* AI Queue Advisor Briefing */}
-          {tab === 'active' && activeQueue.length > 0 && (
-            <Card className={styles.advisorCard}>
-              <div className={styles.advisorHead}>
-                <div className={styles.advisorLead}>
-                  <span className={styles.advisorIcon}>
-                    <Activity size={17} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <div className={styles.advisorTitleRow}>
-                      <h3 className={styles.advisorTitle}>Queue triage advisor</h3>
-                      <Badge tone="neutral" mono>
-                        Clinical triage
-                      </Badge>
-                    </div>
-                    <p className={styles.advisorSub}>
-                      Real-time urgency prioritization and escalation briefing
-                    </p>
-                  </div>
-                </div>
-                <div className={styles.advisorActions}>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    loading={loadingAiAdvice}
-                    onClick={() => void fetchAiQueueAdvice(activeQueue)}
-                  >
-                    <RefreshCw size={13} aria-hidden="true" />
-                    {loadingAiAdvice ? 'Evaluating…' : 'Refresh'}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={!aiAdvice?.suggested_order_ids?.length}
-                    onClick={applyAiEmergencySort}
-                  >
-                    <ArrowUpDown size={13} aria-hidden="true" />
-                    Apply priority sort
-                  </Button>
-                </div>
-              </div>
-
-              {(() => {
-                const emgCount = aiAdvice?.emergency_count ?? kpiEmergency;
-                const urgCount = aiAdvice?.urgent_count ?? kpiUrgent;
-                const rtnCount =
-                  aiAdvice?.routine_count ??
-                  Math.max(0, activeQueue.length - kpiEmergency - kpiUrgent);
-                return (
-                  <div className={styles.advisorBadges}>
-                    <Badge tone={emgCount > 0 ? 'high' : 'neutral'} mono>
-                      {emgCount} Critical emergency
-                    </Badge>
-                    <Badge tone={urgCount > 0 ? 'moderate' : 'neutral'} mono>
-                      {urgCount} Urgent attention
-                    </Badge>
-                    <Badge tone="low" mono>
-                      {rtnCount} Routine reviews
-                    </Badge>
-                  </div>
-                );
-              })()}
-
-              <div className={styles.advisorBox}>
-                <div className={styles.advisorBoxHead}>
-                  <Activity size={13} aria-hidden="true" />
-                  <span>Triage recommendation</span>
-                </div>
-                <div>
-                  {aiAdvice?.priority_recommendation ||
-                    (emergencyItem
-                      ? `Prioritize Patient ${emergencyItem.patientId} (${emergencyItem.patientName}) immediately. Chief complaint: '${emergencyItem.rationale}' requires rapid diagnostic assessment ahead of routine visits.`
-                      : 'All current appointments are clinically stable. Proceed according to scheduled slot times.')}
-                </div>
-                {aiAdvice?.overall_assessment && (
-                  <div className={styles.advisorSummary}>
-                    <strong>Workload summary:</strong> {aiAdvice.overall_assessment}
-                  </div>
-                )}
-                {aiAdvice?.clinical_alerts && aiAdvice.clinical_alerts.length > 0 && (
-                  <div className={styles.advisorAlerts}>
-                    {aiAdvice.clinical_alerts.map((alert, idx) => (
-                      <div key={idx} className={styles.advisorAlertLine}>
-                        <AlertTriangle size={13} aria-hidden="true" />
-                        <span>{alert.replace(/^[\u26A0\uFE0F\u26A1\u2713\s]+/, '')}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </Card>
-          )}
-
-          {/* Active vs Past Tabs */}
-          <div className={styles.tabsBar}>
-            <SlidingTabs
-              items={[
-                { id: 'active' as const, label: 'Live queue', count: activeQueue.length },
-                { id: 'past' as const, label: 'Past appointments', count: pastQueue.length },
-              ]}
-              activeId={tab}
-              onChange={(next) => {
-                setTab(next);
-                setSelectedItem(null);
-              }}
-              layoutId="doctor-queue-tabs"
-              ariaLabel="Queue view"
-            />
-          </div>
-
-          {/* Filters */}
-          <div className={styles.filtersBar}>
-            <div className={styles.filtersLeft}>
-              <div className={styles.filterSelect}>
-                <Select
-                  value={filterUrgency}
-                  onChange={setFilterUrgency}
-                  options={[
-                    { value: 'ALL', label: 'All Urgencies' },
-                    { value: 'EMG', label: 'Emergency' },
-                    { value: 'URG', label: 'Urgent' },
-                    { value: 'RTN', label: 'Routine' },
-                  ]}
-                />
-              </div>
-              <div className={styles.filterSelect}>
-                <Select
-                  value={filterMode}
-                  onChange={setFilterMode}
-                  options={[
-                    { value: 'ALL', label: 'All Modes' },
-                    { value: 'VID', label: 'Video' },
-                    { value: 'IPS', label: 'In-person' },
-                  ]}
-                />
-              </div>
-            </div>
-            <div className={styles.searchWrap}>
-              <Input
-                type="text"
-                aria-label="Search queue"
-                leftIcon={<Search size={14} aria-hidden="true" />}
-                placeholder="Search patient or complaint"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+          {/* Open Hairline-Divided Queue Ledger */}
+          <section className={styles.ledgerBand} aria-label="Clinical queue">
+            <div className={styles.ledgerToolbar}>
+              <SlidingTabs
+                items={[
+                  { id: 'active' as const, label: 'Live queue', count: activeQueue.length },
+                  { id: 'past' as const, label: 'Past appointments', count: pastQueue.length },
+                ]}
+                activeId={tab}
+                onChange={(next) => {
+                  setTab(next);
+                  setSelectedItem(null);
+                }}
+                layoutId="doctor-queue-tabs"
+                compact
+                ariaLabel="Queue view"
               />
-            </div>
-          </div>
 
-          {/* Structured Queue Table */}
-          <Card className={styles.tableCard}>
+              <div className={styles.filtersLeft}>
+                <div className={styles.filterSelect}>
+                  <Select
+                    value={filterUrgency}
+                    onChange={setFilterUrgency}
+                    options={[
+                      { value: 'ALL', label: 'All Urgencies' },
+                      { value: 'EMG', label: 'Emergency' },
+                      { value: 'URG', label: 'Urgent' },
+                      { value: 'RTN', label: 'Routine' },
+                    ]}
+                  />
+                </div>
+                <div className={styles.filterSelect}>
+                  <Select
+                    value={filterMode}
+                    onChange={setFilterMode}
+                    options={[
+                      { value: 'ALL', label: 'All Modes' },
+                      { value: 'VID', label: 'Video' },
+                      { value: 'IPS', label: 'In-person' },
+                    ]}
+                  />
+                </div>
+                <div className={styles.searchWrap}>
+                  <Input
+                    type="text"
+                    aria-label="Search queue"
+                    leftIcon={<Search size={14} aria-hidden="true" />}
+                    placeholder="Search patient or complaint"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
@@ -1065,21 +1156,24 @@ export const DoctorDashboard: React.FC = () => {
                 <tbody>
                   {loading && (
                     <tr>
-                      <td colSpan={7} style={{ padding: 40, textAlign: 'center' }}>
+                      <td colSpan={7} style={{ padding: 48, textAlign: 'center' }}>
                         <Spinner label="Fetching your queue…" />
                       </td>
                     </tr>
                   )}
                   {!loading && loadError && (
                     <tr>
-                      <td colSpan={7} style={{ padding: 28, textAlign: 'center', color: 'var(--urgency-high-ink)' }}>
+                      <td
+                        colSpan={7}
+                        style={{ padding: 28, textAlign: 'center', color: 'var(--urgency-high-ink)' }}
+                      >
                         {loadError}
                       </td>
                     </tr>
                   )}
                   {!loading && !loadError && filteredQueue.length === 0 && (
                     <tr>
-                      <td colSpan={7}>
+                      <td colSpan={7} style={{ padding: 28 }}>
                         <EmptyState
                           icon={<Calendar size={24} aria-hidden="true" />}
                           title={
@@ -1118,7 +1212,7 @@ export const DoctorDashboard: React.FC = () => {
                                 <Badge
                                   tone={
                                     queueStatus[item.id] === 'COMPLETED'
-                                      ? 'low'
+                                      ? 'mint'
                                       : queueStatus[item.id] === 'NO_SHOW' ||
                                           queueStatus[item.id] === 'EXPIRED'
                                         ? 'moderate'
@@ -1142,9 +1236,9 @@ export const DoctorDashboard: React.FC = () => {
                             <div className={styles.patientCellId}>{item.patientId}</div>
                           </td>
                           <td>
-                            <Badge tone={item.mode === 'VID' ? 'accent' : 'neutral'} mono>
+                            <span className={styles.modeText}>
                               {item.mode === 'VID' ? 'VIDEO' : 'IN-PERSON'}
-                            </Badge>
+                            </span>
                           </td>
                           <td className={styles.rationaleCell}>{item.rationale}</td>
                           <td className={styles.slotMono}>{item.confidence}%</td>
@@ -1152,13 +1246,13 @@ export const DoctorDashboard: React.FC = () => {
                             <div className={styles.rowActions}>
                               {tab === 'active' && item.mode === 'VID' && (
                                 <Button
-                                  variant="primary"
+                                  variant="obsidian"
                                   size="sm"
                                   onClick={() => navigate(`/consultation/${item.id}`)}
                                   title="Join video consultation"
                                 >
                                   <Video size={13} aria-hidden="true" />
-                                  Consult
+                                  Join Video Call
                                 </Button>
                               )}
                               <Button
@@ -1186,36 +1280,40 @@ export const DoctorDashboard: React.FC = () => {
                 Export CSV
               </Button>
             </div>
-          </Card>
+          </section>
         </>
       )}
 
       {/* ==================== AVAILABILITY SECTION ==================== */}
       {currentSection === 'availability' && (
         <div>
-          <header className={styles.header}>
+          <div className={styles.sectionIntro}>
             <div>
-              <h1 className={styles.title}>Clinical Availability &amp; Slot Inventory</h1>
-              <p className={styles.subtitle}>
+              <h2 className={styles.sectionTitle}>Clinical Availability &amp; Slot Inventory</h2>
+              <p className={styles.sectionSubtitle}>
                 Review your forward 14-day slot inventory and toggle open hours on click.
               </p>
             </div>
-          </header>
+            <Button variant="obsidian" size="sm" onClick={() => navigate('/doctor/profile')}>
+              Edit weekly schedule
+              <ExternalLink size={13} aria-hidden="true" />
+            </Button>
+          </div>
 
           {hasSchedule === false ? (
-            <Card>
+            <div className={styles.emptyBand}>
               <EmptyState
                 icon={<Calendar size={28} aria-hidden="true" />}
                 title="You haven't set up your availability yet"
                 description="Patients can't see or book you until you tell us which days and hours you see patients. Slots for the next 30 days are generated automatically when you save."
                 action={
-                  <Button variant="primary" onClick={() => navigate('/doctor/profile')}>
+                  <Button variant="obsidian" onClick={() => navigate('/doctor/profile')}>
                     Set up my schedule
                     <ExternalLink size={14} aria-hidden="true" />
                   </Button>
                 }
               />
-            </Card>
+            </div>
           ) : (
             <AvailabilityGrid
               ownSlots={ownSlots}
@@ -1238,96 +1336,96 @@ export const DoctorDashboard: React.FC = () => {
       {/* ==================== PATIENTS DIRECTORY ==================== */}
       {currentSection === 'patients' && (
         <div>
-          <header className={styles.header}>
+          <div className={styles.sectionIntro}>
             <div>
-              <h1 className={styles.title}>Patient Directory</h1>
-              <p className={styles.subtitle}>
+              <h2 className={styles.sectionTitle}>Patient Directory</h2>
+              <p className={styles.sectionSubtitle}>
                 Review clinical profiles, latest complaints, and urgency levels across patients
                 under your care.
               </p>
             </div>
-          </header>
+          </div>
 
-          <Card className={styles.tableCard}>
-            {[...activeQueue, ...pastQueue].length === 0 ? (
+          {[...activeQueue, ...pastQueue].length === 0 ? (
+            <div className={styles.emptyBand}>
               <EmptyState
                 icon={<FileText size={26} aria-hidden="true" />}
                 title="No patients yet"
                 description="Patients you consult with will appear here with their chief complaint, urgency, and last visit time."
               />
-            ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Patient</th>
-                      <th>ID</th>
-                      <th>Latest Complaint</th>
-                      <th>Urgency</th>
-                      <th>Last Slot</th>
-                      <th style={{ textAlign: 'right' }}>Actions</th>
+            </div>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>ID</th>
+                    <th>Latest Complaint</th>
+                    <th>Urgency</th>
+                    <th>Last Slot</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...activeQueue, ...pastQueue].map((p, idx) => (
+                    <tr key={`${p.id}-${idx}`}>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <Avatar name={p.patientName} size={32} />
+                          <span className={styles.patientCellName}>{p.patientName}</span>
+                        </div>
+                      </td>
+                      <td className={styles.slotMono}>{p.patientId}</td>
+                      <td className={styles.rationaleCell}>
+                        {p.chiefComplaint || 'Consultation follow-up'}
+                      </td>
+                      <td>
+                        <UrgencyTag level={urgencyToTagLevel(p.urgency)} compact />
+                      </td>
+                      <td className={styles.slotMono}>{p.slot}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            handleOpenItem(p);
+                            window.location.hash = '#my-queue';
+                          }}
+                        >
+                          View Case
+                        </Button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {[...activeQueue, ...pastQueue].map((p, idx) => (
-                      <tr key={`${p.id}-${idx}`}>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <Avatar name={p.patientName} size={32} />
-                            <span className={styles.patientCellName}>{p.patientName}</span>
-                          </div>
-                        </td>
-                        <td className={styles.slotMono}>{p.patientId}</td>
-                        <td className={styles.rationaleCell}>
-                          {p.chiefComplaint || 'Consultation follow-up'}
-                        </td>
-                        <td>
-                          <UrgencyTag level={urgencyToTagLevel(p.urgency)} compact />
-                        </td>
-                        <td className={styles.slotMono}>{p.slot}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          <Button
-                            variant="soft"
-                            size="sm"
-                            onClick={() => {
-                              handleOpenItem(p);
-                              window.location.hash = '#my-queue';
-                            }}
-                          >
-                            View Case
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
       {/* ==================== PAST TRANSCRIPTS & SUMMARIES ==================== */}
       {currentSection === 'transcripts' && (
         <div>
-          <header className={styles.header}>
+          <div className={styles.sectionIntro}>
             <div>
-              <h1 className={styles.title}>Consultation Summaries &amp; Clinical Notes</h1>
-              <p className={styles.subtitle}>
+              <h2 className={styles.sectionTitle}>Consultation Summaries &amp; Clinical Notes</h2>
+              <p className={styles.sectionSubtitle}>
                 Structured post-visit summaries, key clinical takeaways, and verified clinician
                 notes (DR-11, DR-15).
               </p>
             </div>
-          </header>
+          </div>
 
           {completedVideoPastAppts.length === 0 ? (
-            <Card className={styles.emptyInlineCard}>
+            <div className={styles.emptyBand}>
               <EmptyState
                 icon={<FileText size={28} aria-hidden="true" />}
                 title="No Consultation Summaries Available Yet"
                 description="Once you conclude a video consultation with a patient, the structured summary and clinical takeaways appear here automatically."
               />
-            </Card>
+            </div>
           ) : (
             <div className={styles.transcriptsGrid}>
               {completedVideoPastAppts.map((item) => {
@@ -1356,7 +1454,7 @@ export const DoctorDashboard: React.FC = () => {
                   `Video telehealth consultation conducted with ${item.patientName || 'Patient'}. Clinical evaluation and treatment guidance recorded.`;
 
                 return (
-                  <Card key={item.id} className={styles.summaryCard}>
+                  <article key={item.id} className={styles.summaryRow}>
                     <div>
                       <div className={styles.summaryCardHead}>
                         <div>
@@ -1368,14 +1466,14 @@ export const DoctorDashboard: React.FC = () => {
                             {item.consultationType === 'VIDEO' ? 'Video telehealth' : 'Clinic visit'}
                           </div>
                         </div>
-                        <Badge tone="accent">Verified summary</Badge>
+                        <Badge tone="mint">Verified summary</Badge>
                       </div>
 
                       <div className={styles.summaryQuote}>{wholeSummary}</div>
 
                       <div className={styles.summaryKvGrid}>
                         <div>
-                          <strong style={{ display: 'block', color: 'var(--accent)' }}>
+                          <strong style={{ display: 'block', color: 'var(--slate-steel)' }}>
                             Chief Complaint
                           </strong>
                           <span style={{ color: 'var(--ink-secondary)' }}>
@@ -1385,7 +1483,7 @@ export const DoctorDashboard: React.FC = () => {
                           </span>
                         </div>
                         <div>
-                          <strong style={{ display: 'block', color: 'var(--accent)' }}>
+                          <strong style={{ display: 'block', color: 'var(--slate-steel)' }}>
                             Prescriptions
                           </strong>
                           <span style={{ color: 'var(--ink-secondary)' }}>
@@ -1402,7 +1500,7 @@ export const DoctorDashboard: React.FC = () => {
                         Encrypted Clinical Summary
                       </span>
                       <Button
-                        variant="primary"
+                        variant="obsidian"
                         size="sm"
                         onClick={() => setSelectedSummaryAppt(item)}
                       >
@@ -1410,7 +1508,7 @@ export const DoctorDashboard: React.FC = () => {
                         Full Summary
                       </Button>
                     </div>
-                  </Card>
+                  </article>
                 );
               })}
             </div>
@@ -1471,7 +1569,7 @@ export const DoctorDashboard: React.FC = () => {
                     <option value="Emergency">Emergency</option>
                   </select>
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     size="sm"
                     loading={actionBusy === 'OVERRIDE_URGENCY'}
                     onClick={handleSaveOverride}
@@ -1627,7 +1725,7 @@ export const DoctorDashboard: React.FC = () => {
                       </Button>
                     )}
                     <Button
-                      variant="primary"
+                      variant="obsidian"
                       size="sm"
                       onClick={() => setRxEditorFor(selectedItem)}
                     >
@@ -1639,7 +1737,7 @@ export const DoctorDashboard: React.FC = () => {
                 <>
                   {selectedItem.mode === 'VID' && (
                     <Button
-                      variant="primary"
+                      variant="obsidian"
                       fullWidth
                       onClick={() => navigate(`/consultation/${selectedItem.id}`)}
                     >
@@ -1676,7 +1774,7 @@ export const DoctorDashboard: React.FC = () => {
                       No-show
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="obsidian"
                       size="sm"
                       disabled={Boolean(actionBusy)}
                       onClick={() => setRxEditorFor(selectedItem)}
@@ -2039,24 +2137,24 @@ const AvailabilityGrid: React.FC<AvailabilityGridProps> = ({
 
   return (
     <>
-      <Card className={styles.availSummary}>
+      <div className={styles.availSummary}>
         <div className={styles.availStats}>
-          <div>
+          <div className={styles.availStat}>
             <div className={styles.availStatLabel}>Open slots</div>
             <div className={styles.availStatValue}>{totalOpen}</div>
           </div>
-          <div>
+          <div className={styles.availStat}>
             <div className={styles.availStatLabel}>Next</div>
             <div className={styles.availStatValue}>{nextSlotLabel}</div>
           </div>
-          <div>
+          <div className={styles.availStat}>
             <div className={styles.availStatLabel}>Fee</div>
             <div className={styles.availStatValue}>
               {consultationFee != null ? `₹${consultationFee}` : '—'}
             </div>
           </div>
           {leaves.length > 0 && (
-            <div>
+            <div className={styles.availStat}>
               <div className={styles.availStatLabel}>Leaves</div>
               <div className={styles.availStatValue}>{leaves.length} scheduled</div>
             </div>
@@ -2066,12 +2164,12 @@ const AvailabilityGrid: React.FC<AvailabilityGridProps> = ({
           Edit schedule
           <ExternalLink size={13} aria-hidden="true" />
         </Button>
-      </Card>
+      </div>
 
       {slotActionError && (
-        <Banner tone="danger" className={styles.bannerGap}>
-          {slotActionError}
-        </Banner>
+        <div className={styles.bannerSlot}>
+          <Banner tone="danger">{slotActionError}</Banner>
+        </div>
       )}
 
       {ownSlotsLoading && days.length === 0 && (
@@ -2084,10 +2182,10 @@ const AvailabilityGrid: React.FC<AvailabilityGridProps> = ({
         {days.map((day) => {
           const onLeave = Boolean(day.leave);
           return (
-            <Card
+            <div
               key={day.dateISO}
-              className={`${styles.dayCard} ${
-                onLeave ? styles.dayCardLeave : day.isToday ? styles.dayCardToday : ''
+              className={`${styles.dayCol} ${
+                onLeave ? styles.dayColLeave : day.isToday ? styles.dayColToday : ''
               }`.trim()}
             >
               <div className={styles.dayCardHead}>
@@ -2118,22 +2216,22 @@ const AvailabilityGrid: React.FC<AvailabilityGridProps> = ({
                   })}
                 </div>
               )}
-            </Card>
+            </div>
           );
         })}
       </div>
 
       {days.length === 0 && !ownSlotsLoading && (
-        <Card className={styles.emptyInlineCard}>
+        <div className={styles.emptyBand}>
           <EmptyState
             title={`No availability in the next ${AVAILABILITY_HORIZON_DAYS} days`}
             description="Edit your weekly schedule in your profile to cover more days."
           />
-        </Card>
+        </div>
       )}
 
       <div className={styles.legend}>
-        Solid sage = open · Dashed = closed · click any slot to toggle
+        Solid obsidian = open · Dashed = closed · click any slot to toggle
       </div>
     </>
   );

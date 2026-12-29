@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   Ban,
   Calendar,
   CheckCircle2,
@@ -14,19 +13,16 @@ import {
   Phone,
   RotateCcw,
   Search,
-  Shield,
   Star,
-  UserCheck,
   X,
 } from 'lucide-react';
 import { adminDoctorsApi } from '../services/api';
 import type { DoctorMe, DoctorStatus } from '../types';
-import { DrawerShell, EditorialPage, ModalShell } from '../motion/primitives';
+import { DrawerShell, EditorialPage, ModalShell, SlidingTabs } from '../motion/primitives';
 import {
   Badge,
   Banner,
   Button,
-  Card,
   EmptyState,
   Input,
   Spinner,
@@ -37,12 +33,12 @@ import styles from './AdminDoctors.module.css';
 
 export type DoctorFilterStatus = 'ALL' | DoctorStatus;
 
-const STATUS_TABS: { value: DoctorFilterStatus; label: string; icon: React.ReactNode }[] = [
-  { value: 'ALL', label: 'All Practitioners', icon: <UserCheck size={13} aria-hidden="true" /> },
-  { value: 'APPROVED', label: 'Active Roster', icon: <Shield size={13} aria-hidden="true" /> },
-  { value: 'PENDING', label: 'Pending Review', icon: <Clock size={13} aria-hidden="true" /> },
-  { value: 'SUSPENDED', label: 'Suspended', icon: <Ban size={13} aria-hidden="true" /> },
-  { value: 'REJECTED', label: 'Rejected', icon: <AlertTriangle size={13} aria-hidden="true" /> },
+const STATUS_TABS: { value: DoctorFilterStatus; label: string }[] = [
+  { value: 'ALL', label: 'All Practitioners' },
+  { value: 'APPROVED', label: 'Active Roster' },
+  { value: 'PENDING', label: 'Pending Review' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+  { value: 'REJECTED', label: 'Rejected' },
 ];
 
 const DAYS_OF_WEEK = [
@@ -196,7 +192,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
   const renderStatus = (status: DoctorStatus) => {
     switch (status) {
       case 'APPROVED':
-        return <Badge tone="low">Active</Badge>;
+        return <Badge tone="mint">Active</Badge>;
       case 'PENDING':
         return (
           <Badge tone="moderate" icon={<Clock size={11} aria-hidden="true" />}>
@@ -224,6 +220,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
     <div>
       {!embedded && (
         <header className={styles.pageHeader}>
+          <span className={styles.eyebrow}>Credential governance</span>
           <h1 className={styles.title}>Practitioner Directory &amp; Roster</h1>
           <p className={styles.subtitle}>
             Comprehensive medical staff directory, clinical credential review, and practice
@@ -233,25 +230,18 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
       )}
 
       <div className={styles.topBar}>
-        <div className={styles.statusPills} role="tablist" aria-label="Doctor status filter">
-          {STATUS_TABS.map((t) => {
-            const active = tab === t.value;
-            return (
-              <button
-                key={t.value}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(t.value)}
-                className={`${styles.statusBtn} ${active ? styles.statusBtnActive : ''}`.trim()}
-              >
-                {t.icon}
-                <span>{t.label}</span>
-                <span className={styles.statusCount}>{counts[t.value] || 0}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SlidingTabs
+          items={STATUS_TABS.map((t) => ({
+            id: t.value,
+            label: t.label,
+            count: counts[t.value] || 0,
+          }))}
+          activeId={tab}
+          onChange={setTab}
+          layoutId="admin-doctors-status-tabs"
+          compact
+          ariaLabel="Doctor status filter"
+        />
 
         <div className={styles.viewToggle} role="group" aria-label="View mode">
           <button
@@ -266,7 +256,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('grid')}
-            title="Grid Cards View"
+            title="Gallery View"
             aria-label="Grid view"
             className={`${styles.toggleBtn} ${viewMode === 'grid' ? styles.toggleBtnActive : ''}`.trim()}
           >
@@ -320,9 +310,9 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
       </div>
 
       {error && (
-        <Banner tone="danger" className={styles.bannerGap}>
-          {error}
-        </Banner>
+        <div className={styles.bannerSlot}>
+          <Banner tone="danger">{error}</Banner>
+        </div>
       )}
 
       {loading ? (
@@ -330,10 +320,12 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
           <Spinner label="Loading practitioner directory…" />
         </div>
       ) : filteredDoctors.length === 0 ? (
-        <EmptyState
-          title="No matching doctors"
-          description="No doctors match the selected filters or query."
-        />
+        <div className={styles.emptyBand}>
+          <EmptyState
+            title="No matching doctors"
+            description="No doctors match the selected filters or query."
+          />
+        </div>
       ) : viewMode === 'table' ? (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -352,7 +344,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                 <tr key={d.id}>
                   <td>
                     <div className={styles.docCell}>
-                      <DoctorPortrait id={d.id} avatarUrl={d.avatarUrl} fullName={d.fullName} size={36} />
+                      <DoctorPortrait id={d.id} avatarUrl={d.avatarUrl} fullName={d.fullName} size={38} />
                       <div>
                         <div className={styles.docName}>{d.fullName}</div>
                         <div className={styles.docSub}>
@@ -413,7 +405,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                       )}
                       {d.status === 'PENDING' && (
                         <Button
-                          variant="primary"
+                          variant="obsidian"
                           size="sm"
                           disabled={acting}
                           onClick={() => handleApprove(d.id)}
@@ -432,11 +424,11 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
       ) : (
         <div className={styles.cardsGrid}>
           {filteredDoctors.map((d) => (
-            <Card key={d.id} className={styles.docCard}>
+            <article key={d.id} className={styles.docTile}>
               <div>
-                <div className={styles.docCardHead}>
+                <div className={styles.docTileHead}>
                   <div className={styles.docCell}>
-                    <DoctorPortrait id={d.id} avatarUrl={d.avatarUrl} fullName={d.fullName} size={40} />
+                    <DoctorPortrait id={d.id} avatarUrl={d.avatarUrl} fullName={d.fullName} size={46} />
                     <div>
                       <div className={styles.docName}>{d.fullName}</div>
                       <div className={styles.specialty} style={{ fontSize: 12.5 }}>
@@ -447,14 +439,16 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                   {renderStatus(d.status)}
                 </div>
 
-                <div className={styles.docSub} style={{ marginBottom: 12 }}>
+                <div className={styles.docSub}>
                   <div>{d.hospital || 'Private Clinical Practice'}</div>
                   {d.registrationNumber && (
-                    <div className={styles.mono}>Reg: {d.registrationNumber}</div>
+                    <div className={styles.mono} style={{ marginTop: 3 }}>
+                      Reg: {d.registrationNumber}
+                    </div>
                   )}
                 </div>
 
-                <div className={styles.docCardFacts}>
+                <div className={styles.docTileFacts}>
                   <div>
                     <div className={styles.factLabel}>Rating</div>
                     <div className={styles.factValue}>
@@ -470,7 +464,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                 </div>
               </div>
 
-              <div className={styles.docCardActions}>
+              <div className={styles.docTileActions}>
                 <Button variant="secondary" size="sm" onClick={() => setSelected(d)}>
                   Details
                 </Button>
@@ -495,7 +489,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                 )}
                 {d.status === 'PENDING' && (
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     size="sm"
                     disabled={acting}
                     onClick={() => handleApprove(d.id)}
@@ -504,7 +498,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
                   </Button>
                 )}
               </div>
-            </Card>
+            </article>
           ))}
         </div>
       )}
@@ -627,7 +621,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
               {selected.status === 'PENDING' && (
                 <>
                   <Button
-                    variant="primary"
+                    variant="obsidian"
                     loading={acting}
                     onClick={() => handleApprove(selected.id)}
                   >
@@ -667,7 +661,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
               )}
               {selected.status === 'SUSPENDED' && (
                 <Button
-                  variant="primary"
+                  variant="obsidian"
                   loading={acting}
                   onClick={() => handleReinstate(selected.id)}
                 >
@@ -677,7 +671,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
               )}
               {selected.status === 'REJECTED' && (
                 <Button
-                  variant="primary"
+                  variant="obsidian"
                   loading={acting}
                   onClick={() => handleApprove(selected.id)}
                 >
@@ -700,7 +694,7 @@ export const AdminDoctors: React.FC<AdminDoctorsProps> = ({
           }
         }}
         maxWidth={480}
-        zIndex={1100}
+        zIndex={100}
         ariaLabel={
           actionModal?.type === 'SUSPEND'
             ? 'Suspend doctor account'
